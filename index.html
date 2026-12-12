@@ -54,7 +54,7 @@ u{text-decoration-thickness:2px;text-underline-offset:3px}
 </style>
 <header><div class="wrap">
   <div class="toprow"><div class="pills" id="pills" hidden><button class="pill" id="t-hesap" type="button" aria-pressed="false">Hesap</button><button class="pill" id="t-yon" type="button" aria-pressed="false" hidden>Yönetim</button></div><span></span><div class="logo" aria-label="SOLE.MATE"><span><strong>SOLE</strong><b>.</b><em>MATE</em></span></div></div>
-  <h1><span class="y">SOLE</span>MATE<small>(Basit Taban Maliyet Yazılımı)</small></h1>
+  <h1><span class="y">SOLE</span>MATE<span class="tier" id="tier" hidden></span><small>(Basit Taban Maliyet Yazılımı)</small></h1>
   <p>Fiyatları ve tabanları bir kez girin, maliyet kendiliğinden hesaplansın.</p>
   <p class="nakitnot"><b>Tüm fiyatlar <u>nakit</u> ve KDV dahil girilir.</b> Vade en sonda, satış fiyatına eklenir.</p>
   <div class="tabs" role="tablist" id="tabs">
@@ -104,6 +104,32 @@ label span{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
 .pill[aria-pressed=true]{background:#f1e4ab;color:#3e4827}
 #yListe td{white-space:nowrap}
 </style>
+<div id="p-paket" hidden>
+  <style>
+  .pk-head{margin:4px 0 16px}
+  .pk-head h2{font-size:clamp(26px,5vw,36px)}
+  .pk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;align-items:stretch}
+  .pk{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+  .pk.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+  .pk h3{margin:0;font-size:26px;font-weight:800;line-height:1.05}
+  .pk h3 span{color:var(--brown)}
+  .pk .etiket{align-self:flex-start;font-size:13px;font-weight:800;border-radius:999px;padding:4px 10px;background:var(--sea);color:var(--ink)}
+  .pk .etiket.ok{background:var(--acc);color:#fff}
+  .pk ul{margin:0;padding-left:20px;display:grid;gap:4px;font-size:15px;flex:1}
+  .pk p{margin:0;color:var(--mute);font-size:15px;flex:1}
+  .pk button{width:100%}
+  .pk button:disabled{background:var(--sea);color:var(--mute);cursor:default}
+  .tier{display:inline-block;vertical-align:middle;margin-left:8px;font-size:.36em;font-weight:800;letter-spacing:.06em;padding:4px 10px;border-radius:999px;background:#f1e4ab;color:#3e4827}
+  </style>
+  <div class="pk-head">
+    <h2 id="pkTitle">Sana uygun SOLEMATE paketini seç</h2>
+    <p class="hint" id="pkHint">Önce paketini seç, sonra hesabını aç. Daha sonra üst pakete geçersen bütün kayıtlı verilerin aynen yeni pakete taşınır.</p>
+  </div>
+  <div class="pk-grid" id="pkGrid"></div>
+  <p class="msg" id="pkMsg" role="status" style="margin-top:12px"></p>
+  <p class="hint" id="pkLogin" style="margin-top:6px"><button class="link" id="pkGiris" type="button">Zaten hesabın var mı? Giriş yap</button></p>
+</div>
+
 <div id="p-auth" hidden>
   <section class="box authbox">
     <h2 id="authTitle">Giriş yap</h2>
@@ -143,9 +169,11 @@ label span{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
       <dt>E-posta</dt><dd id="hEmail"></dd>
       <dt>Firma</dt><dd id="hFirm"></dd>
       <dt>Rolün</dt><dd id="hRole"></dd>
+      <dt>Paket</dt><dd id="hPlan"></dd>
     </dl>
     <p class="msg" id="hesapMsg" role="status"></p>
     <div class="pick" style="margin-top:10px">
+      <button class="btn btn2" id="hPaket" type="button">Paketleri gör</button>
       <button class="btn btn2" id="hLeave" type="button" hidden>Firmadan ayrıl</button>
       <button class="btn btn2" id="hOut" type="button">Çıkış yap</button>
     </div>
@@ -170,7 +198,7 @@ label span{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
     <div class="pick"><label><span>Ara</span><input id="yAra" placeholder="e-posta ya da firma"></label><button class="btn btn2" id="yYenile" type="button">Yenile</button></div>
     <p class="msg" id="yMsg" role="status"></p>
     <div class="scroll"><table class="stack2">
-      <thead><tr><th>E-posta</th><th>Firma</th><th>Rol</th><th>Kayıt</th><th>Son giriş</th><th>Son veri kaydı</th></tr></thead>
+      <thead><tr><th>E-posta</th><th>Firma</th><th>Paket</th><th>Rol</th><th>Kayıt</th><th>Son giriş</th><th>Son veri kaydı</th></tr></thead>
       <tbody id="yListe"></tbody>
     </table></div>
   </section>
@@ -317,7 +345,7 @@ main{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
     <p class="sample" id="ornekNot">İlk açılıştaki rakamlar örnektir, kendi fiyatlarınızla değiştirin.</p>
   </section>
 </div>
-<p style="text-align:center;font-size:13px;color:var(--mute);margin:8px 0 0">SOLEMATE v1.2 · SOLE.MATE</p>
+<p style="text-align:center;font-size:13px;color:var(--mute);margin:8px 0 0">SOLEMATE v1.3 · SOLE.MATE</p>
 </main>
 
 <div class="savebar" id="savebar" hidden=""><div class="wrap">
@@ -432,16 +460,17 @@ function mark() {
 }
 
 let aktif = 'mal';
-const PANELLER = ['auth', 'firma', 'mal', 'veri', 'hesap', 'yon'];
+const PANELLER = ['paket', 'auth', 'firma', 'mal', 'veri', 'hesap', 'yon'];
 function tab(which) {
   aktif = which;
   PANELLER.forEach(p => { $('#p-' + p).hidden = p !== which; });
-  const uyg = ['mal', 'veri', 'hesap', 'yon'].includes(which);
+  const uyg = ['mal', 'veri', 'hesap', 'yon'].includes(which) || (which === 'paket' && !!firma);
   $('#tabs').hidden = !uyg; $('#pills').hidden = !(uyg && BULUT);
   $('#savebar').hidden = which !== 'veri';
   $('#t-veri').setAttribute('aria-selected', which === 'veri'); $('#t-mal').setAttribute('aria-selected', which === 'mal');
   $('#t-hesap').setAttribute('aria-pressed', which === 'hesap'); $('#t-yon').setAttribute('aria-pressed', which === 'yon');
-  if (which === 'veri') drawVeri(); else if (which === 'mal') drawMal(); else if (which === 'hesap') drawHesap(); else if (which === 'yon') drawYon();
+  if (which === 'veri') drawVeri(); else if (which === 'mal') drawMal(); else if (which === 'hesap') drawHesap(); else if (which === 'yon') drawYon(); else if (which === 'paket') drawPaket();
+  tierYaz();
 }
 
 $('#t-veri').onclick = () => tab('veri');
@@ -554,7 +583,7 @@ function authMod(m) {
   $('#authForgot').hidden = m !== 'giris';
   tab('auth');
 }
-$('#authSwitch').onclick = () => authMod(mod === 'giris' ? 'kayit' : 'giris');
+$('#authSwitch').onclick = () => { if (mod === 'giris' && !secim) return tab('paket'); authMod(mod === 'giris' ? 'kayit' : 'giris'); };
 $('#authForgot').onclick = () => authMod('unuttum');
 $('#authForm').addEventListener('submit', async e => {
   e.preventDefault();
@@ -585,7 +614,7 @@ $('#authForm').addEventListener('submit', async e => {
 $('#fCreate').onclick = async () => {
   const ad = $('#fName').value.trim(); if (!ad) return msg('#firmMsg', 'Firma adını yaz.', 'err');
   msg('#firmMsg', 'Bekle…');
-  const {error} = await sb.rpc('create_firm', {p_name: ad});
+  const {error} = await sb.rpc('create_firm', {p_name: ad, p_plan: secim || 'basic'});
   if (error) return msg('#firmMsg', hataTR(error), 'err');
   baslat(true);
 };
@@ -602,8 +631,8 @@ $('#fOut').onclick = () => sb.auth.signOut();
 async function baslat(yeniFirma) {
   const {data: {session}} = await sb.auth.getSession();
   user = session && session.user;
-  if (!user) return authMod('giris');
-  const {data: m, error} = await sb.from('members').select('firm_id, role, firms(name, join_code, owner_id)').eq('user_id', user.id).maybeSingle();
+  if (!user) return secim ? authMod('giris') : tab('paket');
+  const {data: m, error} = await sb.from('members').select('firm_id, role, firms(name, join_code, owner_id, plan, requested_plan)').eq('user_id', user.id).maybeSingle();
   if (error) { authMod('giris'); return msg('#authMsg', hataTR(error), 'err'); }
   const {data: a} = await sb.from('admins').select('user_id').eq('user_id', user.id).maybeSingle();
   yonetici = !!a; $('#t-yon').hidden = !yonetici;
@@ -659,6 +688,7 @@ function drawHesap() {
   $('#hEmail').textContent = user.email; $('#hFirm').textContent = firma ? firma.name : '–';
   const sahip = uye && uye.role === 'owner';
   $('#hRole').textContent = sahip ? 'Firma sahibi' : 'Ekip üyesi';
+  $('#hPlan').textContent = 'SOLEMATE ' + PAKET[(firma && firma.plan) || 'basic'] + (firma && firma.requested_plan ? ` · ${PAKET[firma.requested_plan]} talebi bekliyor` : '');
   $('#hLeave').hidden = sahip; $('#hOwner').hidden = !sahip;
   if (sahip) {
     $('#hCode').textContent = firma.join_code;
@@ -702,13 +732,66 @@ async function drawYon(yenile) {
   const gun = Date.now() - 7 * 864e5;
   $('#yStats').innerHTML = [
     ['Kullanıcı', yRows.length], ['Firma', firmalar.size],
-    ['Firmasız', yRows.filter(r => !r.firm_id).length], ['Son 7 gün giriş', yRows.filter(r => r.last_sign_in_at && new Date(r.last_sign_in_at) > gun).length]
+    ['Firmasız', yRows.filter(r => !r.firm_id).length], ['Yükseltme talebi', yRows.filter(r => r.requested_plan && r.role === 'owner').length], ['Son 7 gün giriş', yRows.filter(r => r.last_sign_in_at && new Date(r.last_sign_in_at) > gun).length]
   ].map(([a, b]) => `<div><b>${b}</b>${a}</div>`).join('');
-  $('#yListe').innerHTML = rows.map(r => `<tr><td>${esc(r.email || '')}</td><td>${esc(r.firm_name || '–')}${r.join_code ? `<br><small style="color:var(--mute)">${esc(r.join_code)}</small>` : ''}</td><td>${r.role === 'owner' ? 'Sahip' : r.role === 'member' ? 'Üye' : '–'}</td><td>${esc(tarihTR(r.user_created_at))}</td><td>${esc(tarihTR(r.last_sign_in_at))}</td><td>${esc(tarihTR(r.data_updated_at))}</td></tr>`).join('') || '<tr><td colspan="6">Kayıt yok</td></tr>';
+  $('#yListe').innerHTML = rows.map(r => `<tr><td>${esc(r.email || '')}</td><td>${esc(r.firm_name || '–')}${r.join_code ? `<br><small style="color:var(--mute)">${esc(r.join_code)}</small>` : ''}</td><td>${r.firm_id && r.role === 'owner' ? `<select class="yPlan" data-f="${esc(r.firm_id)}" aria-label="Paket">${Object.keys(PAKET).map(k => `<option value="${k}"${r.plan === k ? ' selected' : ''}>${PAKET[k]}</option>`).join('')}</select>${r.requested_plan ? `<br><small style="color:#e2752a;font-weight:700">${PAKET[r.requested_plan]} istiyor</small>` : ''}` : (r.plan ? PAKET[r.plan] : '–')}</td><td>${r.role === 'owner' ? 'Sahip' : r.role === 'member' ? 'Üye' : '–'}</td><td>${esc(tarihTR(r.user_created_at))}</td><td>${esc(tarihTR(r.last_sign_in_at))}</td><td>${esc(tarihTR(r.data_updated_at))}</td></tr>`).join('') || '<tr><td colspan="7">Kayıt yok</td></tr>';
 }
 $('#t-yon').onclick = () => tab(aktif === 'yon' ? 'mal' : 'yon');
 $('#yAra').oninput = () => drawYon();
 $('#yYenile').onclick = () => drawYon(true);
+
+/* ---- paketler ---- */
+const PAKET = {basic: 'Basic', plus: 'Plus', pro: 'Pro'};
+let secim = null;
+try { secim = localStorage.getItem('solemate-secim'); } catch (e) {}
+const PAKET_KART = [
+  {k: 'basic', hazir: true, ozet: 'Taban maliyet hesabı', ozellik: ['Taban bazında maliyet: granül, kalıp, işçilik, koli, nakliye, mat', 'Dolar kuru otomatik, emsal kurla deneme', 'Kâr ve vadeyle nakit / vadeli satış fiyatı', 'Ekiple ortak veri, davet koduyla katılım']},
+  {k: 'plus', hazir: false, ozet: "Basic'teki her şey ve daha fazlası. Özellikleri yakında açıklanacak."},
+  {k: 'pro', hazir: false, ozet: "Plus'taki her şey ve daha fazlası. Özellikleri yakında açıklanacak."}
+];
+function tierYaz() {
+  const p = firma ? firma.plan : (!BULUT ? secim : null);
+  $('#tier').hidden = !p; if (p) $('#tier').textContent = PAKET[p].toUpperCase();
+}
+function drawPaket() {
+  const yukselt = !!firma, sahip = uye && uye.role === 'owner', mevcut = firma && firma.plan;
+  $('#pkTitle').textContent = yukselt ? 'Paketini yükselt' : 'Sana uygun SOLEMATE paketini seç';
+  $('#pkHint').textContent = yukselt
+    ? 'Üst pakete geçtiğinde bütün kayıtlı verilerin, tabanların ve ekibin olduğu gibi yeni pakete taşınır.'
+    : 'Önce paketini seç, sonra hesabını aç. Daha sonra üst pakete geçersen bütün kayıtlı verilerin aynen yeni pakete taşınır.';
+  $('#pkLogin').hidden = yukselt || !BULUT;
+  $('#pkGrid').innerHTML = PAKET_KART.map(c => {
+    let btn, etiket = c.hazir ? '<span class="etiket ok">Kullanıma hazır</span>' : '<span class="etiket">Yakında</span>';
+    if (!yukselt) btn = c.hazir ? `<button class="btn" data-sec="${c.k}">${PAKET[c.k]} ile başla</button>` : '<button class="btn" disabled>Yakında</button>';
+    else if (c.k === mevcut) { etiket = '<span class="etiket ok">Mevcut paketin</span>'; btn = '<button class="btn" disabled>Kullanıyorsun</button>'; }
+    else if (firma.requested_plan === c.k) btn = '<button class="btn" disabled>Talebin alındı</button>';
+    else if (!sahip) btn = '<button class="btn" disabled>Firma sahibin değiştirebilir</button>';
+    else btn = `<button class="btn" data-talep="${c.k}">${c.hazir ? PAKET[c.k] + "'e geç" : 'Çıkınca geçmek istiyorum'}</button>`;
+    return `<div class="pk${(yukselt ? c.k === mevcut : c.hazir) ? ' on' : ''}">${etiket}<h3>SOLEMATE <span>${PAKET[c.k]}</span></h3>${c.ozellik ? `<ul>${c.ozellik.map(o => `<li>${o}</li>`).join('')}</ul>` : `<p>${c.ozet}</p>`}${btn}</div>`;
+  }).join('');
+}
+$('#pkGrid').addEventListener('click', async e => {
+  const s = e.target.closest('[data-sec]'), t = e.target.closest('[data-talep]');
+  if (s) {
+    secim = s.dataset.sec; try { localStorage.setItem('solemate-secim', secim); } catch (er) {}
+    if (BULUT) authMod('kayit'); else tab('mal');
+  } else if (t) {
+    msg('#pkMsg', 'Bekle…');
+    const {error} = await sb.rpc('request_plan', {p_plan: t.dataset.talep});
+    if (error) return msg('#pkMsg', hataTR(error), 'err');
+    firma.requested_plan = t.dataset.talep; drawPaket();
+    msg('#pkMsg', `${PAKET[t.dataset.talep]} talebin alındı. Paketin değiştiğinde verilerin olduğu gibi kalacak.`, 'ok');
+  }
+});
+$('#pkGiris').onclick = () => authMod('giris');
+$('#hPaket').onclick = () => tab('paket');
+$('#yListe').addEventListener('change', async e => {
+  const sl = e.target.closest('.yPlan'); if (!sl) return;
+  msg('#yMsg', 'Kaydediliyor…');
+  const {error} = await sb.rpc('admin_set_plan', {p_firm: sl.dataset.f, p_plan: sl.value});
+  if (error) return msg('#yMsg', hataTR(error), 'err');
+  await drawYon(true); msg('#yMsg', 'Paket değişti ✓ Firmanın verileri olduğu gibi duruyor.', 'ok');
+});
 
 /* ---- açılış ---- */
 if (BULUT) {
@@ -721,7 +804,7 @@ if (BULUT) {
   tab('auth'); $('#authForm').hidden = true; $('#authTitle').textContent = 'Yükleniyor…'; $('#authHint').textContent = '';
   setTimeout(() => { $('#authForm').hidden = false; if (mod !== 'yeni') baslat(); }, 0);
 } else {
-  tab('mal');
+  tab(secim ? 'mal' : 'paket');
 }
 
 }

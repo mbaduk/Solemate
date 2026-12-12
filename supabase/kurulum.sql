@@ -35,6 +35,15 @@ create table if not exists public.admins (
   user_id uuid primary key references auth.users(id) on delete cascade
 );
 
+-- Paketler: basic / plus / pro (firmaya bağlı; yükseltmede veriler yerinde kalır)
+alter table public.firms add column if not exists plan text not null default 'basic';
+alter table public.firms add column if not exists requested_plan text;
+alter table public.firms add column if not exists requested_at timestamptz;
+alter table public.firms drop constraint if exists firms_plan_check;
+alter table public.firms add constraint firms_plan_check check (plan in ('basic', 'plus', 'pro'));
+alter table public.firms drop constraint if exists firms_requested_plan_check;
+alter table public.firms add constraint firms_requested_plan_check check (requested_plan is null or requested_plan in ('basic', 'plus', 'pro'));
+
 -- ---------- Yardımcı fonksiyonlar ----------
 create or replace function public.my_firm() returns uuid
 language sql stable security definer set search_path = public as $$
@@ -95,14 +104,20 @@ create trigger firm_data_stamp before update on public.firm_data
   for each row execute function public.firm_data_stamp();
 
 -- ---------- İşlemler ----------
--- Yeni firma aç (açan kişi firma sahibi olur)
-create or replace function public.create_firm(p_name text) returns public.firms
+-- Yeni firma aç (açan kişi firma sahibi olur). Şimdilik her firma Basic başlar;
+-- daha üst bir paket seçildiyse yükseltme talebi olarak kaydedilir.
+drop function if exists public.create_firm(text);
+create or replace function public.create_firm(p_name text, p_plan text default 'basic') returns public.firms
 language plpgsql security definer set search_path = public as $$
 declare f public.firms;
 begin
   if auth.uid() is null then raise exception 'Giriş yapılmamış'; end if;
   if public.my_firm() is not null then raise exception 'Zaten bir firmaya kayıtlısınız'; end if;
-  insert into public.firms(name, owner_id) values (trim(p_name), auth.uid()) returning * into f;
+  insert into public.firms(name, owner_id, plan, requested_plan, requested_at)
+    values (trim(p_name), auth.uid(), 'basic',
+            case when p_plan in ('plus', 'pro') then p_plan end,
+            case when p_plan in ('plus', 'pro') then now() end)
+    returning * into f;
   insert into public.members(firm_id, user_id, email, role)
     values (f.id, auth.uid(), auth.jwt() ->> 'email', 'owner');
   insert into public.firm_data(firm_id) values (f.id);
@@ -144,18 +159,38 @@ begin
   return c;
 end $$;
 
+-- Paket yükseltme talebi (sadece firma sahibi)
+create or replace function public.request_plan(p_plan text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if p_plan not in ('basic', 'plus', 'pro') then raise exception 'Geçersiz paket'; end if;
+  update public.firms set requested_plan = p_plan, requested_at = now() where owner_id = auth.uid();
+  if not found then raise exception 'Sadece firma sahibi paket değiştirebilir'; end if;
+end $$;
+
+-- Firmanın paketini değiştir (sadece yönetici). Veriler olduğu gibi kalır.
+create or replace function public.admin_set_plan(p_firm uuid, p_plan text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'Yetkisiz'; end if;
+  if p_plan not in ('basic', 'plus', 'pro') then raise exception 'Geçersiz paket'; end if;
+  update public.firms set plan = p_plan, requested_plan = null, requested_at = null where id = p_firm;
+end $$;
+
 -- Yönetici özeti: bütün kullanıcılar ve firmaları (sadece yönetici)
+drop function if exists public.admin_overview();
 create or replace function public.admin_overview()
 returns table (
   email text, user_created_at timestamptz, last_sign_in_at timestamptz,
-  firm_id uuid, firm_name text, join_code text, role text, data_updated_at timestamptz
+  firm_id uuid, firm_name text, join_code text, role text, data_updated_at timestamptz,
+  plan text, requested_plan text
 )
 language plpgsql stable security definer set search_path = public, auth as $$
 begin
   if not public.is_admin() then raise exception 'Yetkisiz'; end if;
   return query
     select u.email::text, u.created_at, u.last_sign_in_at,
-           f.id, f.name, f.join_code, m.role, d.updated_at
+           f.id, f.name, f.join_code, m.role, d.updated_at, f.plan, f.requested_plan
     from auth.users u
     left join public.members m on m.user_id = u.id
     left join public.firms f on f.id = m.firm_id
@@ -164,7 +199,9 @@ begin
 end $$;
 
 revoke all on function public.admin_overview() from public, anon;
-grant execute on function public.create_firm(text), public.join_firm(text), public.leave_firm(),
+revoke all on function public.admin_set_plan(uuid, text) from public, anon;
+grant execute on function public.create_firm(text, text), public.join_firm(text), public.request_plan(text),
+  public.admin_set_plan(uuid, text), public.leave_firm(),
   public.new_join_code(), public.admin_overview(), public.my_firm(), public.is_admin(),
   public.is_firm_owner(uuid) to authenticated;
 
