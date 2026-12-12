@@ -29,7 +29,7 @@ begin
     url := 'https://api.resend.com/emails',
     headers := jsonb_build_object('Content-Type', 'application/json', 'Authorization', 'Bearer ' || k),
     body := jsonb_build_object(
-      'from', 'SOLEMATE <onboarding@resend.dev>',
+      'from', 'SOLEMATE <bildirim@solemate.tr>',
       'to', jsonb_build_array(public.bildirim_adresi()),
       'subject', p_konu,
       'html', '<div style="font-family:Arial,sans-serif;font-size:15px;color:#111">' || p_html ||
