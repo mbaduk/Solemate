@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="tr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SOLEMATE</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#3e4827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SOLEMATE">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&amp;family=Montserrat:wght@300;700;900&amp;display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fbfbf2;--panel:#ffffff;--sea:#f1e4ab;--ink:#111111;--mute:#5c5c55;--line:#dcdbd0;--brown:#a0693a;--acc:#3e4827}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:800;line-height:1.05;margin:0}
+input,select,button{font:inherit;color:inherit}
+input,select{font-size:18px;min-height:48px;width:100%;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--panel)}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+input[type=range]{-webkit-appearance:none;appearance:none;padding:0;border:0;background:transparent;min-height:64px;cursor:pointer;--p:0%}
+input[type=range]::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:linear-gradient(var(--acc),var(--acc)) 0/var(--p) 100% no-repeat,var(--sea)}
+input[type=range]::-moz-range-track{height:14px;border-radius:7px;background:linear-gradient(var(--acc),var(--acc)) 0/var(--p) 100% no-repeat,var(--sea)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:52px;height:52px;margin-top:-19px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px var(--acc);background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l-6 6 6 6M15 6l6 6-6 6'/%3E%3C/svg%3E") center/26px no-repeat}
+input[type=range]::-moz-range-thumb{width:44px;height:44px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px var(--acc);background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l-6 6 6 6M15 6l6 6-6 6'/%3E%3C/svg%3E") center/26px no-repeat}
+button{min-height:48px;border-radius:10px;border:0;cursor:pointer;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--acc);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 0}
+.wrap{max-width:900px;margin:0 auto}
+header h1{font-size:clamp(30px,6vw,44px)}
+.logo{display:flex;justify-content:flex-end;margin:-6px 0 8px;font-family:'Lemon Milk','LEMON MILK',Montserrat,sans-serif;font-weight:700;font-size:14px;letter-spacing:.04em;line-height:1;color:#fff}
+.logo b{color:#e2752a;font-weight:700}
+.logo strong{font-weight:700}
+header h1 .y{color:#f4cc4f}
+header h1 small{font-size:.47em;font-weight:600;margin-left:8px;white-space:nowrap}
+.logo em{font-style:normal;font-weight:300}
+header p{margin:4px 0 10px;color:#dfe3cc}
+.nakitnot{background:#f1e4ab;border-left:5px solid var(--brown);border-radius:8px;padding:10px 14px;margin:0 0 14px;color:#2b2b17;font-size:16px}
+u{text-decoration-thickness:2px;text-underline-offset:3px}
+.tabs{display:flex;gap:6px}
+.tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;font-size:20px;background:rgba(255,255,255,.12);border-radius:14px 14px 0 0;padding:12px;color:#fff}
+.tabs button:hover{background:rgba(255,255,255,.2)}
+.tabs .no{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#f1e4ab;color:#3e4827;font-size:16px;font-weight:800;flex:none}
+.tabs button[aria-selected=true] .no{background:#e2752a;color:#fff}
+.tabs button[aria-selected=true]{background:var(--bg);font-weight:800;color:var(--acc)}
+</style>
+<header><div class="wrap">
+  <div class="logo" aria-label="INFO.SHOE"><span><strong>INFO</strong><b>.</b><em>SHOE</em></span></div>
+  <h1><span class="y">SOLE</span>MATE<small>(Basit Taban Maliyet Yazılımı)</small></h1>
+  <p>Fiyatları ve tabanları bir kez girin, maliyet kendiliğinden hesaplansın.</p>
+  <p class="nakitnot"><b>Tüm fiyatlar <u>nakit</u> ve KDV dahil girilir.</b> Vade en sonda, satış fiyatına eklenir.</p>
+  <div class="tabs" role="tablist">
+    <button id="t-veri" role="tab" aria-selected="false"><span class="no">1</span>Veriler</button>
+    <button id="t-mal" role="tab" aria-selected="true"><span class="no">2</span>Maliyet</button>
+  </div>
+</div></header>
+
+<style>
+main{padding:20px 16px 120px}
+section.box{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
+section.box h2{font-size:24px;margin-bottom:4px}
+.hint{color:var(--mute);font-size:15px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:14px}
+label span{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
+.sub{font-weight:800;color:var(--brown);margin:18px 0 8px;font-size:17px}
+.sample{font-size:13px;color:var(--mute);margin:10px 0 0}
+.unit{position:relative}
+.unit input{padding-right:56px}
+.unit i{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:700;color:var(--mute);pointer-events:none}
+[hidden]{display:none!important}
+.scroll{overflow-x:auto}
+@media(max-width:480px){table{font-size:14px}th,td{padding:8px 4px}}
+</style>
+<main class="wrap">
+
+<!-- MALİYET EKRANI -->
+<style>
+.pick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
+.mat{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 16px;border:2px solid var(--line);border-radius:10px;background:var(--panel);font-weight:800;font-size:19px;cursor:pointer;user-select:none}
+.mat input{width:28px;height:28px;min-height:0;accent-color:var(--acc)}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:3px solid var(--ink);padding:18px 0 10px;margin-bottom:8px}
+.total b{font-size:clamp(40px,10vw,60px);font-weight:800;line-height:1;color:var(--acc)}
+.total small{color:var(--mute);font-size:15px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row .n{font-weight:600}
+.row .v{font-weight:800;font-size:19px;text-align:end}
+.row .how{grid-column:1/-1;font-size:14px;color:var(--mute)}
+.row .bar{grid-column:1/-1;height:8px;background:var(--sea);border-radius:4px;overflow:hidden}
+.row .bar i{display:block;height:100%;background:var(--brown)}
+.row.off{opacity:.45}
+.kur{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end;margin-top:16px}
+.kur button{background:var(--sea);padding:0 16px}
+.sales{border-color:var(--acc)}
+.price{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;padding:14px 0;border-bottom:2px solid var(--line)}
+.price span{font-weight:600;font-size:19px}
+.price b{font-size:clamp(30px,8vw,44px);font-weight:800;line-height:1}
+#nakit,#vadeli{color:#e2752a}
+.slide{padding:14px 0 4px}
+.slhead{display:flex;justify-content:space-between;align-items:baseline;font-weight:600}
+.slhead b{font-size:28px;color:var(--acc);font-weight:800}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.empty{padding:24px;text-align:center;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{text-align:start;padding:10px 6px;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--mute)}
+td.num,th.num{text-align:end;white-space:nowrap}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--sea)}
+</style>
+<div id="p-mal">
+  <section class="box">
+    <div class="pick">
+      <label><span>Taban kodu seçin</span><select id="sec"></select></label>
+      <label class="mat"><input type="checkbox" id="mat"> Mat</label>
+    </div>
+    <div class="kur">
+      <label><span>Hangi dolar kurundan hesaplayalım?</span><input id="kurM" inputmode="decimal"></label>
+      <button id="kurReset" type="button">Güncel kura dön</button>
+    </div>
+    <p class="hint" id="kurBilgi"></p>
+    <div id="sonuc"></div>
+  </section>
+  <section class="box sales">
+    <h2>Satış fiyatı</h2>
+    <p class="hint" id="satisBilgi"></p>
+    <div class="price"><span>Nakit fiyat</span><b id="nakit">–</b></div>
+    <div class="slide">
+      <div class="slhead"><span>Vade</span><b id="vadeV">3 ay</b></div>
+      <input type="range" id="vade" min="3" max="12" step="1" value="3" aria-label="Vade (ay)">
+      <div class="ticks"><span>3 ay</span><span>6</span><span>9</span><span>12 ay</span></div>
+    </div>
+    <div class="price"><span id="vadeliL">Vadeli fiyat</span><b id="vadeli">–</b></div>
+    <p class="hint" id="vadeFark"></p>
+  </section>
+  <section class="box">
+    <h2>Tüm tabanlar</h2>
+    <p class="hint" id="listeBilgi">Satıra dokunursanız yukarıda açılır.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Kod</th><th>Renk</th><th class="num">Maliyet</th><th class="num">Nakit</th><th class="num">Vadeli</th></tr></thead>
+      <tbody id="liste"></tbody>
+    </table></div>
+  </section>
+</div>
+
+<!-- VERİ EKRANI -->
+<style>
+.tb{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) 48px;gap:8px;align-items:center;margin-bottom:8px}
+.tb.head{font-size:14px;font-weight:600;color:var(--mute);margin-bottom:4px}
+.del{background:transparent;border:2px solid var(--line);color:var(--brown);font-size:22px;padding:0;width:48px}
+.del.sure{background:var(--brown);color:#fff;border-color:var(--brown);font-size:13px}
+.add{width:100%;background:var(--sea);color:var(--ink);font-size:18px;margin-top:6px}
+.savebar{position:fixed;left:0;right:0;bottom:0;background:#111;color:#fff;border-top:3px solid var(--acc);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.savebar .wrap{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:0}
+.savebar{padding-right:calc(196px + env(safe-area-inset-right))!important;padding-top:10px!important}
+#kaydet{order:2;flex:none;min-width:140px}
+#saveMsg{font-size:14px;line-height:1.25;color:#e8e6d8}
+main{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+.savebar button{background:var(--acc);color:#fff;border:2px solid #f1e4ab;font-size:19px;padding:0 28px;font-weight:800}
+.savebar button:disabled{background:var(--sea);color:var(--mute);cursor:default}
+</style>
+<div id="p-veri" hidden="">
+  <section class="box">
+    <h2>Fiyatlar</h2>
+    <p class="hint">Bunlar bütün tabanlar için geçerli. <b>Tüm fiyatları <u>nakit</u> ve KDV dahil girin.</b> Virgüllü yazabilirsiniz (ör. 2,5).</p>
+    <div class="sub">Hammadde</div>
+    <div class="grid">
+      <label><span>Granül fiyatı (USD / kg) · <u>NAKİT</u></span><input data-k="granulUsd" inputmode="decimal"></label>
+      <label><span>Dolar kuru (TL)</span><input data-k="kur" inputmode="decimal"></label>
+    </div>
+    <p class="hint" id="kurNot" style="margin-top:8px"></p>
+    <div class="sub">Kalıp <small style="font-weight:400;font-size:13px;color:var(--mute)">(Kalıp eski de olsa amortisman payı yazılmalı. Seride ortalama 50.000 çift önerilir.)</small></div>
+    <div class="grid">
+      <label><span>5 kalıp kaç çiftte amorti olsun</span><input data-k="amorti" inputmode="numeric"></label>
+    </div>
+    <div class="sub">Kalıp fiyatı (TL, 1 adet)</div>
+    <div class="grid">
+      <label><span>1 renk</span><input data-k="kalip1" inputmode="decimal"></label>
+      <label><span>2 renk</span><input data-k="kalip2" inputmode="decimal"></label>
+      <label><span>3 renk</span><input data-k="kalip3" inputmode="decimal"></label>
+    </div>
+    <div class="sub">İşçilik (TL / çift)</div>
+    <div class="grid">
+      <label><span>1 renk</span><input data-k="isc1" inputmode="decimal"></label>
+      <label><span>2 renk</span><input data-k="isc2" inputmode="decimal"></label>
+      <label><span>3 renk</span><input data-k="isc3" inputmode="decimal"></label>
+    </div>
+    <div class="sub">Diğer giderler (TL / çift)</div>
+    <div class="grid">
+      <label><span>Koli + ambalaj</span><input data-k="koli" inputmode="decimal"></label>
+      <label><span>Nakliye</span><input data-k="nakliye" inputmode="decimal"></label>
+      <label><span>Mat</span><input data-k="mat" inputmode="decimal"></label>
+    </div>
+  </section>
+  <section class="box">
+    <h2>Kâr ve vade</h2>
+    <div class="slide">
+      <div class="slhead"><span>Kâr oranı</span><b id="karV">%20</b></div>
+      <input type="range" id="kar" min="1" max="35" step="1" aria-label="Kâr oranı">
+      <div class="ticks"><span>%1</span><span>%18</span><span>%35</span></div>
+    </div>
+    <div class="grid" style="margin-top:14px">
+      <label><span>Aylık vade farkı (%)</span><input data-k="vadeFarki" inputmode="decimal"></label>
+    </div>
+    <p class="hint" style="margin-top:8px">Örnek: aylık %3 ise 4 ay vadede fiyat %12 artar.</p>
+  </section>
+  <section class="box">
+    <h2>Tabanlar</h2>
+    <p class="hint">Gram: bir çift tabanın toplam ağırlığı.</p>
+    <div class="tb head"><span>Taban kodu</span><span>Kaç renk</span><span>Gram (çift)</span><span></span></div>
+    <div id="tabanlar"></div>
+    <button class="add" id="ekle">+ Yeni taban ekle</button>
+    <p class="sample" id="ornekNot">İlk açılıştaki rakamlar örnektir, kendi fiyatlarınızla değiştirin.</p>
+  </section>
+</div>
+</main>
+
+<div class="savebar" id="savebar" hidden=""><div class="wrap">
+  <span id="saveMsg">Değişiklik yok</span>
+  <button id="kaydet" disabled="">Kaydet</button>
+</div></div>
+
+<script type="application/json" id="st">{"ornek":false,"f":{"granulUsd":2.8,"kur":51.21,"kurTarih":"11 Aralık 2026","amorti":50000,"kalip1":50000,"kalip2":70000,"kalip3":90000,"isc1":20,"isc2":25,"isc3":30,"koli":2,"nakliye":1.5,"mat":3,"kar":10,"vadeFarki":5},"t":[{"kod":"101M","renk":1,"gram":380},{"kod":"102M","renk":2,"gram":420},{"kod":"103F","renk":3,"gram":460}]}</script>
+
+<script>
+{
+const SRC = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+const $ = s => document.querySelector(s);
+let S = JSON.parse($('#st').textContent);
+let dirty = false;
+const KEY = 'solemate-veri';
+try { const L = localStorage.getItem(KEY); if (L) S = JSON.parse(L); } catch (e) {}
+
+const num = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return isFinite(n) ? n : 0; };
+const tl = n => n.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' ₺';
+const kurTxt = n => n.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 4});
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const show = v => (v === '' || v == null) ? '' : String(v).replace('.', ',');
+const parseTR = v => { let s = String(v ?? '').replace(/[^\d.,-]/g, ''); if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ''); const n = parseFloat(s); return isFinite(n) ? n : 0; };
+const fmt = v => (v === '' || v == null) ? '' : num(v).toLocaleString('tr-TR', {maximumFractionDigits: 4});
+const UNIT = {granulUsd: '$', kur: '₺', amorti: 'çift', kalip1: '₺', kalip2: '₺', kalip3: '₺', isc1: '₺', isc2: '₺', isc3: '₺', koli: '₺', nakliye: '₺', mat: '₺', vadeFarki: '%'};
+const fmtP = n => { const h = String(Math.trunc(Math.abs(n))).length, d = h <= 2 ? 2 : h === 3 ? 1 : 0; return n.toLocaleString('tr-TR', {minimumFractionDigits: d, maximumFractionDigits: d}); };
+const fmtK = (k, v) => (v === '' || v == null) ? '' : (UNIT[k] === '₺' || UNIT[k] === '$') ? fmtP(num(v)) : fmt(v);
+document.querySelectorAll('[data-k]').forEach(el => { const u = UNIT[el.dataset.k]; if (!u) return; const w = document.createElement('div'); w.className = 'unit'; el.parentNode.insertBefore(w, el); w.appendChild(el); const s = document.createElement('i'); s.textContent = u; w.appendChild(s); });
+
+/* eski kayıtları yeni yapıya çevir */
+if (S.f.kur == null) S.f.kur = 51.21;
+if (S.f.granulUsd == null) S.f.granulUsd = +(num(S.f.granul) / num(S.f.kur)).toFixed(2);
+if (S.f.kar == null) S.f.kar = 20;
+S.f.kar = Math.min(35, Math.max(1, num(S.f.kar)));
+if (S.f.vadeFarki == null) S.f.vadeFarki = 3;
+let kurM = null; // maliyet ekranında denenen kur (kaydedilmez)
+const kur = () => kurM ?? num(S.f.kur);
+
+function hesap(t, matli) {
+  const f = S.f, r = Math.min(3, Math.max(1, parseInt(t.renk) || 1));
+  const gram = num(t.gram), amorti = num(f.amorti), gTL = num(f.granulUsd) * kur();
+  const k = [
+    {n: 'Mamul (granül)', v: gram / 1000 * gTL, how: `${show(gram)} gr × ${tl(gTL)}/kg (${show(f.granulUsd)} $ × ${kurTxt(kur())})`},
+    {n: 'Kalıp amortismanı', v: amorti > 0 ? num(f['kalip' + r]) * 5 / amorti : 0, how: `${r} renk kalıp ${tl(num(f['kalip' + r]))} × 5 kalıp ÷ ${amorti.toLocaleString('tr-TR')} çift`},
+    {n: 'İşçilik', v: num(f['isc' + r]), how: `${r} renk işçilik`},
+    {n: 'Koli + ambalaj', v: num(f.koli), how: 'Çift başı'},
+    {n: 'Nakliye', v: num(f.nakliye), how: 'Çift başı'},
+    {n: 'Mat', v: matli ? num(f.mat) : 0, how: matli ? 'Mat seçili' : 'Mat seçili değil', off: !matli}
+  ];
+  return {k, top: k.reduce((a, x) => a + x.v, 0), r};
+}
+function fill(r) { r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100) + '%'); }
+document.addEventListener('input', e => { if (e.target.type === 'range') fill(e.target); });
+const ay = () => +$('#vade').value;
+const satis = top => { const n = top * (1 + num(S.f.kar) / 100); return {n, v: n * (1 + num(S.f.vadeFarki) / 100 * ay())}; };
+
+/* ---- maliyet ekranı ---- */
+function drawMal() {
+  const sel = $('#sec'), cur = sel.value;
+  sel.innerHTML = S.t.length ? S.t.map((t, i) => `<option value="${i}">${esc(t.kod || '(kodsuz)')} · ${parseInt(t.renk) || 1} renk</option>`).join('') : '<option>Önce Veriler sekmesinden taban ekleyin</option>';
+  if (cur && S.t[cur]) sel.value = cur;
+  if (document.activeElement !== $('#kurM')) $('#kurM').value = kurTxt(kur());
+  const farkli = kurM != null && kurM !== num(S.f.kur);
+  $('#kurReset').hidden = !farkli;
+  $('#kurBilgi').textContent = farkli
+    ? `Deneme kuru kullanılıyor. Kayıtlı kur: ${kurTxt(num(S.f.kur))} ₺${S.f.kurTarih ? ' (' + S.f.kurTarih + ')' : ''}.`
+    : `Kayıtlı kur${S.f.kurTarih ? ' (' + S.f.kurTarih + ')' : ''}. Örneğin 2 ay sonra geçilecek bir siparişe fiyat verecekseniz, o tarih için öngördüğünüz emsal kuru yukarıya yazın.`;
+  const m = $('#mat').checked, mt = m ? 'matlı' : 'matsız';
+  $('#vadeV').textContent = ay() + ' ay'; fill($('#vade'));
+  const t = S.t[sel.value];
+  if (!t) { $('#sonuc').innerHTML = '<div class="empty">Henüz taban yok.</div>'; $('#liste').innerHTML = ''; $('#nakit').textContent = $('#vadeli').textContent = '–'; return; }
+  const h = hesap(t, m), max = Math.max(...h.k.map(x => x.v), 0.0001), sf = satis(h.top);
+  $('#sonuc').innerHTML = `<div class="total"><small>${esc(t.kod)} · 1 çift maliyeti (KDV dahil)</small><b>${tl(h.top)}</b></div>` +
+    h.k.map(x => `<div class="row${x.off ? ' off' : ''}"><span class="n">${x.n}</span><span class="v">${tl(x.v)}</span><span class="how">${esc(x.how)}</span><span class="bar"><i style="width:${(x.v / max * 100).toFixed(1)}%"></i></span></div>`).join('');
+  $('#satisBilgi').textContent = `${t.kod}, ${mt} · Kâr %${num(S.f.kar)} · Aylık vade farkı %${show(S.f.vadeFarki)} · KDV dahil`;
+  $('#nakit').textContent = tl(sf.n);
+  $('#vadeliL').textContent = `Vadeli fiyat (${ay()} ay)`;
+  $('#vadeli').textContent = tl(sf.v);
+  $('#vadeFark').textContent = `Vade farkı: ${tl(sf.v - sf.n)} (%${(num(S.f.vadeFarki) * ay()).toLocaleString('tr-TR')})`;
+  $('#listeBilgi').textContent = `Çift başı, ${mt}, ${ay()} ay vade. Satıra dokunursanız yukarıda açılır.`;
+  $('#liste').innerHTML = S.t.map((t, i) => { const c = hesap(t, m).top, s = satis(c); return `<tr data-i="${i}"><td><b>${esc(t.kod)}</b></td><td>${parseInt(t.renk) || 1}</td><td class="num">${tl(c)}</td><td class="num">${tl(s.n)}</td><td class="num">${tl(s.v)}</td></tr>`; }).join('');
+}
+
+/* ---- veri ekranı ---- */
+function drawVeri() {
+  document.querySelectorAll('[data-k]').forEach(el => el.value = fmtK(el.dataset.k, S.f[el.dataset.k]));
+  $('#kar').value = num(S.f.kar); $('#karV').textContent = '%' + num(S.f.kar); fill($('#kar'));
+  kurNot();
+  $('#tabanlar').innerHTML = S.t.map((t, i) => `<div class="tb" data-i="${i}">
+    <input data-f="kod" value="${esc(t.kod)}" placeholder="ör. T-101" aria-label="Taban kodu">
+    <select data-f="renk" aria-label="Kaç renk">${[1,2,3].map(r => `<option value="${r}"${(parseInt(t.renk) || 1) === r ? ' selected' : ''}>${r} renk</option>`).join('')}</select>
+    <input data-f="gram" value="${esc(show(t.gram))}" inputmode="decimal" placeholder="gr" aria-label="Gram">
+    <button class="del" aria-label="Sil">×</button></div>`).join('');
+  $('#ornekNot').hidden = !S.ornek;
+}
+function kurNot() {
+  $('#kurNot').textContent = `Granül: ${tl(num(S.f.granulUsd) * num(S.f.kur))} / kg. Kur ${S.f.kurTarih ? S.f.kurTarih + ' tarihli' : 'elle girildi'}.`;
+}
+
+function mark() {
+  dirty = true; S.ornek = false;
+  $('#saveMsg').textContent = 'Kaydedilmemiş değişiklik var';
+  $('#kaydet').disabled = false;
+}
+
+function tab(which) {
+  const veri = which === 'veri';
+  $('#p-veri').hidden = !veri; $('#p-mal').hidden = veri; $('#savebar').hidden = !veri;
+  $('#t-veri').setAttribute('aria-selected', veri); $('#t-mal').setAttribute('aria-selected', !veri);
+  veri ? drawVeri() : drawMal();
+}
+
+$('#t-veri').onclick = () => tab('veri');
+$('#t-mal').onclick = () => tab('mal');
+$('#sec').onchange = drawMal;
+$('#mat').onchange = drawMal;
+$('#vade').oninput = drawMal;
+$('#kurM').oninput = e => { const v = num(e.target.value); kurM = v > 0 ? v : null; drawMal(); };
+$('#kurM').onblur = drawMal;
+$('#kurReset').onclick = () => { kurM = null; drawMal(); };
+$('#liste').onclick = e => { const tr = e.target.closest('tr'); if (tr) { $('#sec').value = tr.dataset.i; drawMal(); window.scrollTo({top: 0, behavior: 'smooth'}); } };
+
+$('#kar').oninput = e => { S.f.kar = +e.target.value; $('#karV').textContent = '%' + S.f.kar; mark(); };
+$('#p-veri').addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset.k) {
+    S.f[el.dataset.k] = el.value.trim() === '' ? '' : parseTR(el.value);
+    if (el.dataset.k === 'kur') S.f.kurTarih = '';
+    kurNot();
+  } else if (el.dataset.f) {
+    const t = S.t[el.closest('.tb').dataset.i], f = el.dataset.f;
+    t[f] = f === 'kod' ? el.value : f === 'renk' ? parseInt(el.value) : (el.value.trim() === '' ? '' : num(el.value));
+  } else return;
+  mark();
+});
+$('#p-veri').addEventListener('focusout', e => { const k = e.target.dataset.k; if (k) e.target.value = fmtK(k, S.f[k]); });
+$('#p-veri').addEventListener('change', e => { if (e.target.dataset.f === 'renk') { S.t[e.target.closest('.tb').dataset.i].renk = parseInt(e.target.value); mark(); } });
+
+$('#tabanlar').addEventListener('click', e => {
+  const b = e.target.closest('.del'); if (!b) return;
+  if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Sil?'; setTimeout(() => { if (b.isConnected) { b.classList.remove('sure'); b.textContent = '×'; } }, 3000); return; }
+  S.t.splice(+b.closest('.tb').dataset.i, 1); drawVeri(); mark();
+});
+$('#ekle').onclick = () => { S.t.push({kod: '', renk: 1, gram: ''}); drawVeri(); mark(); const ins = document.querySelectorAll('#tabanlar [data-f=kod]'); ins[ins.length - 1]?.focus(); };
+
+$('#kaydet').onclick = () => {
+  if (!dirty) return;
+  try { localStorage.setItem(KEY, JSON.stringify(S)); dirty = false; $('#saveMsg').textContent = 'Kaydedildi ✓'; $('#kaydet').disabled = true; }
+  catch (e) { $('#saveMsg').textContent = 'Kaydedilemedi'; }
+};
+
+window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+tab('mal');
+
+/* ---- kuru internetten otomatik al ---- */
+async function kurAl() {
+  const kaynak = [
+    ['https://open.er-api.com/v6/latest/USD', j => j.rates && j.rates.TRY],
+    ['https://api.frankfurter.app/latest?from=USD&to=TRY', j => j.rates && j.rates.TRY]
+  ];
+  for (const [url, al] of kaynak) {
+    try {
+      const r = await fetch(url, {cache: 'no-store'}); if (!r.ok) continue;
+      const v = +al(await r.json()); if (!(v > 0)) continue;
+      return v;
+    } catch (e) {}
+  }
+  return null;
+}
+kurAl().then(v => {
+  if (!v) return;
+  const tarih = new Date().toLocaleDateString('tr-TR', {day: 'numeric', month: 'long', year: 'numeric'}) + ', otomatik';
+  S.f.kur = +v.toFixed(4); S.f.kurTarih = tarih;
+  try { const L = JSON.parse(localStorage.getItem(KEY) || 'null'); if (L) { L.f.kur = S.f.kur; L.f.kurTarih = tarih; localStorage.setItem(KEY, JSON.stringify(L)); } } catch (e) {}
+  $('#p-veri').hidden ? drawMal() : drawVeri();
+});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script></body></html>
