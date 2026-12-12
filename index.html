@@ -89,6 +89,12 @@ label span{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
 .link{background:none;border:0;min-height:44px;padding:0;color:var(--brown);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .msg{font-size:15px;margin:0;min-height:1.2em}
 .msg.err{color:#b3261e}.msg.ok{color:var(--acc)}
+.pw{position:relative}.pw input{padding-right:56px}
+.goz{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:48px;min-height:44px;background:none;padding:0;display:grid;place-items:center;color:var(--mute)}
+.goz svg{width:24px;height:24px}
+.bilgi{background:var(--sea);border-radius:10px;padding:12px 14px;margin-top:14px;font-size:14px;line-height:1.45}
+.bilgi ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.msgact{display:flex;gap:12px;flex-wrap:wrap}
 .code{font-size:34px;font-weight:800;letter-spacing:.14em;color:var(--acc);font-family:Montserrat,sans-serif}
 .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:16px;margin:6px 0 4px}
 .kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:700;overflow-wrap:anywhere}
@@ -136,12 +142,14 @@ label span{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
     <p class="hint" id="authHint">SOLEMATE'i kullanmak için hesabınla giriş yap.</p>
     <form id="authForm" class="stack" novalidate>
       <label id="lEmail"><span>E-posta</span><input id="aEmail" type="email" autocomplete="email" inputmode="email" required></label>
-      <label id="lPass"><span>Şifre</span><input id="aPass" type="password" autocomplete="current-password" minlength="6" required></label>
+      <label id="lPass"><span>Şifre</span><span class="pw"><input id="aPass" type="password" autocomplete="current-password" minlength="6" required><button class="goz" id="gozBtn" type="button" aria-label="Şifreyi göster" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><line id="gozCizgi" x1="3" y1="3" x2="21" y2="21"/></svg></button></span></label>
       <button class="btn" id="authBtn" type="submit">Giriş yap</button>
       <p class="msg" id="authMsg" role="status"></p>
+      <div class="msgact" id="authAct" hidden></div>
     </form>
     <p class="hint" style="margin:10px 0 0"><button class="link" id="authSwitch" type="button">Hesabın yok mu? Kayıt ol</button></p>
     <p class="hint" style="margin:0"><button class="link" id="authForgot" type="button">Şifremi unuttum</button></p>
+    <div class="bilgi" id="authBilgi"></div>
   </section>
 </div>
 
@@ -151,7 +159,7 @@ label span{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
     <p class="hint">Hesabın hazır. Şimdi yeni bir firma aç ya da firmanın davet koduyla katıl.</p>
     <div class="stack">
       <div class="sub" style="margin-top:4px">Yeni firma aç</div>
-      <label><span>Firma adı</span><input id="fName" maxlength="80" placeholder="ör. MAS Taban"></label>
+      <label><span>Firma adı</span><input id="fName" maxlength="80" placeholder="Firmanın adı"></label>
       <button class="btn" id="fCreate" type="button">Firmayı aç</button>
       <div class="sub">Davet koduyla katıl</div>
       <label><span>Davet kodu</span><input id="fCode" maxlength="6" autocapitalize="characters" placeholder="ör. 4F7A2C"></label>
@@ -345,7 +353,7 @@ main{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
     <p class="sample" id="ornekNot">İlk açılıştaki rakamlar örnektir, kendi fiyatlarınızla değiştirin.</p>
   </section>
 </div>
-<p style="text-align:center;font-size:13px;color:var(--mute);margin:8px 0 0">SOLEMATE v1.3 · SOLE.MATE</p>
+<p style="text-align:center;font-size:13px;color:var(--mute);margin:8px 0 0">SOLEMATE v1.4 · SOLE.MATE</p>
 </main>
 
 <div class="savebar" id="savebar" hidden=""><div class="wrap">
@@ -581,8 +589,60 @@ function authMod(m) {
   $('#lEmail').hidden = m === 'yeni'; $('#lPass').hidden = m === 'unuttum';
   $('#aPass').autocomplete = m === 'giris' ? 'current-password' : 'new-password';
   $('#authForgot').hidden = m !== 'giris';
+  $('#authAct').hidden = true; $('#authAct').innerHTML = '';
+  const B = {
+    giris: ['Hesabın yoksa önce <b>Kayıt ol</b>.', 'Kayıttan sonra e-postana gelen onay bağlantısına tıklamadan giriş yapamazsın.', 'Şifreni hatırlamıyorsan <b>Şifremi unuttum</b>’a bas; sadece kayıtlı e-postalara bağlantı gönderilir.'],
+    kayit: ['Şifre en az 6 karakter olmalı. Yazdığını görmek için göz simgesine bas.', 'Kayıttan sonra e-postana SOLEMATE onay bağlantısı gelir. Bağlantıya tıklayınca hesabın açılır.', 'E-posta birkaç dakikada gelmezse <b>Spam / Gereksiz</b> klasörüne bak.', 'Bu e-postayla zaten hesabın varsa sana hemen söyleriz.'],
+    unuttum: ['Sadece SOLEMATE’e kayıtlı e-postalara şifre yenileme bağlantısı gönderilir.', 'Bağlantı 1 saat geçerlidir; e-postadaki bağlantıya tıklayınca yeni şifreni belirlersin.', 'E-posta gelmezse Spam / Gereksiz klasörüne bak.'],
+    yeni: ['Yeni şifre en az 6 karakter olmalı.', 'Kaydettikten sonra bu şifreyle giriş yaparsın.']
+  }[m];
+  $('#authBilgi').innerHTML = '<ul>' + B.map(x => `<li>${x}</li>`).join('') + '</ul>';
   tab('auth');
 }
+async function epostaDurumu(email) {
+  try { const {data, error} = await sb.rpc('eposta_durumu', {p_email: email}); return error ? null : data; } catch (e) { return null; }
+}
+function eylem(btns) {
+  const a = $('#authAct'); a.innerHTML = ''; a.hidden = !btns.length;
+  btns.forEach(([t, f]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'link'; b.textContent = t; b.onclick = f; a.appendChild(b); });
+}
+async function onayTekrar(email) {
+  msg('#authMsg', 'Bekle…');
+  const {error} = await sb.auth.resend({type: 'signup', email, options: {emailRedirectTo: location.origin + location.pathname}});
+  if (error) return msg('#authMsg', hataTR(error), 'err');
+  msg('#authMsg', 'Onay e-postası tekrar gönderildi. Gelen kutunu ve Spam klasörünü kontrol et.', 'ok'); eylem([]);
+}
+/* durum uyarısı: true dönerse işlem durdurulur */
+function durumUyar(d, email) {
+  if (d === 'yok' && mod !== 'kayit') {
+    msg('#authMsg', 'Bu e-postayla kayıtlı bir hesap yok. E-postayı doğru yazdığından emin ol ya da kayıt ol.', 'err');
+    eylem([['Bu e-postayla kayıt ol', () => { const e = $('#aEmail').value; authMod('kayit'); $('#aEmail').value = e; $('#aPass').focus(); }]]);
+    return true;
+  }
+  if (d === 'onaysiz') {
+    msg('#authMsg', mod === 'kayit' ? 'Bu e-postayla daha önce kayıt olunmuş ama onaylanmamış. Onay e-postasını tekrar gönderebilirsin.' : 'Hesabın var ama e-postanı henüz onaylamamışsın. Gelen kutundaki onay bağlantısına tıkla.', 'err');
+    eylem([['Onay e-postasını tekrar gönder', () => onayTekrar(email)]]);
+    return true;
+  }
+  if (d === 'var' && mod === 'kayit') {
+    msg('#authMsg', 'Bu e-posta zaten kayıtlı. Giriş yapabilirsin.', 'err');
+    eylem([['Giriş yap', () => { const e = $('#aEmail').value; authMod('giris'); $('#aEmail').value = e; $('#aPass').focus(); }], ['Şifremi unuttum', () => { const e = $('#aEmail').value; authMod('unuttum'); $('#aEmail').value = e; }]]);
+    return true;
+  }
+  return false;
+}
+$('#aEmail').addEventListener('blur', async () => {
+  const email = $('#aEmail').value.trim();
+  if (mod === 'yeni' || !/^\S+@\S+\.\S+$/.test(email)) return;
+  const d = await epostaDurumu(email);
+  if (d && email === $('#aEmail').value.trim()) { if (!durumUyar(d, email)) { msg('#authMsg', ''); eylem([]); } }
+});
+$('#gozBtn').onclick = () => {
+  const i = $('#aPass'), acik = i.type === 'password';
+  i.type = acik ? 'text' : 'password';
+  $('#gozBtn').setAttribute('aria-pressed', acik); $('#gozBtn').setAttribute('aria-label', acik ? 'Şifreyi gizle' : 'Şifreyi göster');
+  $('#gozCizgi').style.display = acik ? 'none' : '';
+};
 $('#authSwitch').onclick = () => { if (mod === 'giris' && !secim) return tab('paket'); authMod(mod === 'giris' ? 'kayit' : 'giris'); };
 $('#authForgot').onclick = () => authMod('unuttum');
 $('#authForm').addEventListener('submit', async e => {
@@ -590,11 +650,17 @@ $('#authForm').addEventListener('submit', async e => {
   const email = $('#aEmail').value.trim(), pass = $('#aPass').value, btn = $('#authBtn');
   if (mod !== 'yeni' && !/^\S+@\S+\.\S+$/.test(email)) return msg('#authMsg', 'Geçerli bir e-posta yaz.', 'err');
   if (mod !== 'unuttum' && pass.length < 6) return msg('#authMsg', 'Şifre en az 6 karakter olmalı.', 'err');
-  btn.disabled = true; msg('#authMsg', 'Bekle…');
+  btn.disabled = true; msg('#authMsg', 'Bekle…'); eylem([]);
   const donus = location.origin + location.pathname;
   try {
+    if (mod !== 'yeni') {
+      const d = await epostaDurumu(email);
+      if (durumUyar(d, email)) { btn.disabled = false; return; }
+    }
     if (mod === 'giris') {
-      const {error} = await sb.auth.signInWithPassword({email, password: pass}); if (error) throw error;
+      const {error} = await sb.auth.signInWithPassword({email, password: pass});
+      if (error && /Invalid login credentials/i.test(error.message)) throw new Error('Şifre hatalı. Tekrar dene ya da Şifremi unuttum’a bas.');
+      if (error) throw error;
       msg('#authMsg', '');
     } else if (mod === 'kayit') {
       const {data, error} = await sb.auth.signUp({email, password: pass, options: {emailRedirectTo: donus}}); if (error) throw error;
@@ -645,9 +711,9 @@ async function baslat(yeniFirma) {
   uyeler = us || [];
   const bos = !d || !d.data || !d.data.f;
   if (bos) {
-    // İlk kez: bu cihazda eski kayıt varsa onu, yoksa örnek verileri koy
-    veriYukle(yerel && yerel.f ? yerel : ORNEK);
-    S.ornek = !(yerel && yerel.f);
+    // İlk kez: örnek verilerle başla
+    veriYukle(ORNEK);
+    S.ornek = true;
     const {data: k} = await sb.from('firm_data').update({data: S}).eq('firm_id', m.firm_id).select('updated_at, updated_by').single();
     yukluZaman = k && k.updated_at;
   } else {
