@@ -108,6 +108,7 @@ label span{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
 .pills{display:flex;gap:6px;flex-wrap:wrap}
 .pill{min-height:34px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-size:14px;font-weight:700}
 .pill[aria-pressed=true]{background:#f1e4ab;color:#3e4827}
+#t-hesap{max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #yListe td{white-space:nowrap}
 </style>
 <div id="p-paket" hidden>
@@ -141,6 +142,7 @@ label span{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
     <h2 id="authTitle">Giriş yap</h2>
     <p class="hint" id="authHint">SOLEMATE'i kullanmak için hesabınla giriş yap.</p>
     <form id="authForm" class="stack" novalidate>
+      <label id="lAd" hidden><span>Adın soyadın</span><input id="aAd" autocomplete="name" maxlength="60" placeholder="ör. Ahmet Yılmaz"></label>
       <label id="lEmail"><span>E-posta</span><input id="aEmail" type="email" autocomplete="email" inputmode="email" required></label>
       <label id="lPass"><span>Şifre</span><span class="pw"><input id="aPass" type="password" autocomplete="current-password" required><button class="goz" id="gozBtn" type="button" aria-label="Şifreyi göster" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><line id="gozCizgi" x1="3" y1="3" x2="21" y2="21"/></svg></button></span></label>
       <button class="btn" id="authBtn" type="submit">Giriş yap</button>
@@ -174,6 +176,7 @@ label span{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
   <section class="box">
     <h2>Hesabım</h2>
     <dl class="kv">
+      <dt>Ad</dt><dd><span class="pick" style="grid-template-columns:minmax(0,1fr) auto;gap:8px"><input id="hAd" maxlength="60" autocomplete="name" aria-label="Adın soyadın"><button class="btn btn2" id="hAdKaydet" type="button">Kaydet</button></span></dd>
       <dt>E-posta</dt><dd id="hEmail"></dd>
       <dt>Firma</dt><dd id="hFirm"></dd>
       <dt>Rolün</dt><dd id="hRole"></dd>
@@ -353,7 +356,7 @@ main{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
     <p class="sample" id="ornekNot">İlk açılıştaki rakamlar örnektir, kendi fiyatlarınızla değiştirin.</p>
   </section>
 </div>
-<p style="text-align:center;font-size:13px;color:var(--mute);margin:8px 0 0">SOLEMATE v1.4 · SOLE.MATE</p>
+<p style="text-align:center;font-size:13px;color:var(--mute);margin:8px 0 0">SOLEMATE v1.5 · SOLE.MATE</p>
 </main>
 
 <div class="savebar" id="savebar" hidden=""><div class="wrap">
@@ -586,7 +589,7 @@ function authMod(m) {
              unuttum: ['Şifremi unuttum', 'E-postanı yaz, şifre yenileme bağlantısı gönderelim.', 'Bağlantı gönder', 'Girişe dön'],
              yeni: ['Yeni şifre', 'Yeni şifreni belirle.', 'Şifreyi kaydet', 'Girişe dön']}[m];
   $('#authTitle').textContent = T[0]; $('#authHint').textContent = T[1]; $('#authBtn').textContent = T[2]; $('#authSwitch').textContent = T[3];
-  $('#lEmail').hidden = m === 'yeni'; $('#lPass').hidden = m === 'unuttum';
+  $('#lEmail').hidden = m === 'yeni'; $('#lPass').hidden = m === 'unuttum'; $('#lAd').hidden = m !== 'kayit';
   $('#aPass').autocomplete = m === 'giris' ? 'current-password' : 'new-password';
   $('#authForgot').hidden = m !== 'giris';
   $('#authAct').hidden = true; $('#authAct').innerHTML = '';
@@ -648,6 +651,8 @@ $('#authForgot').onclick = () => authMod('unuttum');
 $('#authForm').addEventListener('submit', async e => {
   e.preventDefault();
   const email = $('#aEmail').value.trim(), pass = $('#aPass').value, btn = $('#authBtn');
+  const ad = $('#aAd').value.trim();
+  if (mod === 'kayit' && ad.length < 2) return msg('#authMsg', 'Adını soyadını yaz.', 'err');
   if (mod !== 'yeni' && !/^\S+@\S+\.\S+$/.test(email)) return msg('#authMsg', 'Geçerli bir e-posta yaz.', 'err');
   if (mod === 'giris' && !pass) return msg('#authMsg', 'Şifreni yaz.', 'err');
   if ((mod === 'kayit' || mod === 'yeni') && pass.length < 8) return msg('#authMsg', 'Şifre en az 8 karakter olmalı.', 'err');
@@ -664,7 +669,7 @@ $('#authForm').addEventListener('submit', async e => {
       if (error) throw error;
       msg('#authMsg', '');
     } else if (mod === 'kayit') {
-      const {data, error} = await sb.auth.signUp({email, password: pass, options: {emailRedirectTo: donus}}); if (error) throw error;
+      const {data, error} = await sb.auth.signUp({email, password: pass, options: {emailRedirectTo: donus, data: {ad}}}); if (error) throw error;
       if (!data.session) msg('#authMsg', 'Onay e-postası gönderdik. E-postandaki bağlantıya tıkla, sonra buradan giriş yap.', 'ok');
     } else if (mod === 'unuttum') {
       const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: donus}); if (error) throw error;
@@ -699,6 +704,7 @@ async function baslat(yeniFirma) {
   const {data: {session}} = await sb.auth.getSession();
   user = session && session.user;
   if (!user) return secim ? authMod('giris') : tab('paket');
+  pillYaz();
   const {data: m, error} = await sb.from('members').select('firm_id, role, firms(name, join_code, owner_id, plan, requested_plan)').eq('user_id', user.id).maybeSingle();
   if (error) { authMod('giris'); return msg('#authMsg', hataTR(error), 'err'); }
   const {data: a} = await sb.from('admins').select('user_id').eq('user_id', user.id).maybeSingle();
@@ -750,8 +756,18 @@ document.addEventListener('visibilitychange', async () => {
 });
 
 /* ---- hesap ---- */
+const kullaniciAdi = () => (user && user.user_metadata && user.user_metadata.ad) || (user && user.email ? user.email.split('@')[0] : 'Hesap');
+function pillYaz() { $('#t-hesap').textContent = kullaniciAdi(); $('#t-hesap').title = user ? user.email : ''; }
+$('#hAdKaydet').onclick = async () => {
+  const ad = $('#hAd').value.trim(); if (ad.length < 2) return msg('#hesapMsg', 'Adını soyadını yaz.', 'err');
+  const {data, error} = await sb.auth.updateUser({data: {ad}});
+  if (error) return msg('#hesapMsg', hataTR(error), 'err');
+  if (data && data.user) user = data.user; else user.user_metadata = {...(user.user_metadata || {}), ad};
+  pillYaz(); msg('#hesapMsg', 'Adın kaydedildi ✓', 'ok');
+};
 function drawHesap() {
   if (!user) return;
+  $('#hAd').value = (user.user_metadata && user.user_metadata.ad) || '';
   $('#hEmail').textContent = user.email; $('#hFirm').textContent = firma ? firma.name : '–';
   const sahip = uye && uye.role === 'owner';
   $('#hRole').textContent = sahip ? 'Firma sahibi' : 'Ekip üyesi';
