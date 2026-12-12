@@ -1,4 +1,8 @@
 # SOLEMATE
 
-Basit taban maliyet yazılımı (SOLE.MATE). Statik web uygulaması: `index.html`, `manifest.json`, `sw.js`, simgeler.
-Netlify bu klasörü olduğu gibi yayınlar (build komutu yok, yayın klasörü: kök).
+Basit taban maliyet yazılımı (SOLE.MATE). Statik web uygulaması; Netlify bu klasörü olduğu gibi yayınlar.
+
+- `index.html` – uygulama
+- `config.js` – Supabase adresi ve herkese açık anahtar. Boşsa uygulama girişsiz, cihazda kayıtla çalışır.
+- `supabase/kurulum.sql` – veritabanı kurulumu (Supabase > SQL Editor'de bir kez çalıştırılır)
+- `vendor/supabase.js` – Supabase istemcisi (2.119.2)

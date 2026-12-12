@@ -53,11 +53,11 @@ u{text-decoration-thickness:2px;text-underline-offset:3px}
 .tabs button[aria-selected=true]{background:var(--bg);font-weight:800;color:var(--acc)}
 </style>
 <header><div class="wrap">
-  <div class="logo" aria-label="SOLE.MATE"><span><strong>SOLE</strong><b>.</b><em>MATE</em></span></div>
+  <div class="toprow"><div class="pills" id="pills" hidden><button class="pill" id="t-hesap" type="button" aria-pressed="false">Hesap</button><button class="pill" id="t-yon" type="button" aria-pressed="false" hidden>Yönetim</button></div><span></span><div class="logo" aria-label="SOLE.MATE"><span><strong>SOLE</strong><b>.</b><em>MATE</em></span></div></div>
   <h1><span class="y">SOLE</span>MATE<small>(Basit Taban Maliyet Yazılımı)</small></h1>
   <p>Fiyatları ve tabanları bir kez girin, maliyet kendiliğinden hesaplansın.</p>
   <p class="nakitnot"><b>Tüm fiyatlar <u>nakit</u> ve KDV dahil girilir.</b> Vade en sonda, satış fiyatına eklenir.</p>
-  <div class="tabs" role="tablist">
+  <div class="tabs" role="tablist" id="tabs">
     <button id="t-veri" role="tab" aria-selected="false"><span class="no">1</span>Veriler</button>
     <button id="t-mal" role="tab" aria-selected="true"><span class="no">2</span>Maliyet</button>
   </div>
@@ -80,6 +80,102 @@ label span{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
 @media(max-width:480px){table{font-size:14px}th,td{padding:8px 4px}}
 </style>
 <main class="wrap">
+<!-- GİRİŞ / FİRMA / HESAP / YÖNETİM -->
+<style>
+.authbox{max-width:460px;margin:8px auto 0}
+.stack{display:grid;gap:12px}
+.btn{background:var(--acc);color:#fff;font-size:18px;font-weight:800;padding:0 22px;width:100%}
+.btn2{background:var(--sea);color:var(--ink);font-size:16px;padding:0 16px}
+.link{background:none;border:0;min-height:44px;padding:0;color:var(--brown);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.msg{font-size:15px;margin:0;min-height:1.2em}
+.msg.err{color:#b3261e}.msg.ok{color:var(--acc)}
+.code{font-size:34px;font-weight:800;letter-spacing:.14em;color:var(--acc);font-family:Montserrat,sans-serif}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:16px;margin:6px 0 4px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.mem{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.mem small{color:var(--mute)}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin:4px 0 14px}
+.stats div{background:var(--sea);border-radius:10px;padding:10px 14px;font-size:14px}
+.stats b{display:block;font-size:26px;color:var(--acc)}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:-6px 0 8px}
+.toprow .logo{margin:0}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{min-height:34px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-size:14px;font-weight:700}
+.pill[aria-pressed=true]{background:#f1e4ab;color:#3e4827}
+#yListe td{white-space:nowrap}
+</style>
+<div id="p-auth" hidden>
+  <section class="box authbox">
+    <h2 id="authTitle">Giriş yap</h2>
+    <p class="hint" id="authHint">SOLEMATE'i kullanmak için hesabınla giriş yap.</p>
+    <form id="authForm" class="stack" novalidate>
+      <label id="lEmail"><span>E-posta</span><input id="aEmail" type="email" autocomplete="email" inputmode="email" required></label>
+      <label id="lPass"><span>Şifre</span><input id="aPass" type="password" autocomplete="current-password" minlength="6" required></label>
+      <button class="btn" id="authBtn" type="submit">Giriş yap</button>
+      <p class="msg" id="authMsg" role="status"></p>
+    </form>
+    <p class="hint" style="margin:10px 0 0"><button class="link" id="authSwitch" type="button">Hesabın yok mu? Kayıt ol</button></p>
+    <p class="hint" style="margin:0"><button class="link" id="authForgot" type="button">Şifremi unuttum</button></p>
+  </section>
+</div>
+
+<div id="p-firma" hidden>
+  <section class="box authbox">
+    <h2>Firmanı seç</h2>
+    <p class="hint">Hesabın hazır. Şimdi yeni bir firma aç ya da firmanın davet koduyla katıl.</p>
+    <div class="stack">
+      <div class="sub" style="margin-top:4px">Yeni firma aç</div>
+      <label><span>Firma adı</span><input id="fName" maxlength="80" placeholder="ör. MAS Taban"></label>
+      <button class="btn" id="fCreate" type="button">Firmayı aç</button>
+      <div class="sub">Davet koduyla katıl</div>
+      <label><span>Davet kodu</span><input id="fCode" maxlength="6" autocapitalize="characters" placeholder="ör. 4F7A2C"></label>
+      <button class="btn btn2" id="fJoin" type="button">Firmaya katıl</button>
+      <p class="msg" id="firmMsg" role="status"></p>
+      <button class="link" id="fOut" type="button">Çıkış yap</button>
+    </div>
+  </section>
+</div>
+
+<div id="p-hesap" hidden>
+  <section class="box">
+    <h2>Hesabım</h2>
+    <dl class="kv">
+      <dt>E-posta</dt><dd id="hEmail"></dd>
+      <dt>Firma</dt><dd id="hFirm"></dd>
+      <dt>Rolün</dt><dd id="hRole"></dd>
+    </dl>
+    <p class="msg" id="hesapMsg" role="status"></p>
+    <div class="pick" style="margin-top:10px">
+      <button class="btn btn2" id="hLeave" type="button" hidden>Firmadan ayrıl</button>
+      <button class="btn btn2" id="hOut" type="button">Çıkış yap</button>
+    </div>
+  </section>
+  <section class="box" id="hOwner" hidden>
+    <h2>Ekip</h2>
+    <p class="hint">Ekibindekiler kayıt olduktan sonra bu kodla firmana katılır ve aynı verileri görür.</p>
+    <div class="code" id="hCode"></div>
+    <div class="pick" style="margin:10px 0 6px">
+      <button class="btn btn2" id="hCopy" type="button">Kodu kopyala</button>
+      <button class="btn btn2" id="hNewCode" type="button">Yeni kod üret</button>
+    </div>
+    <div id="hMembers"></div>
+  </section>
+</div>
+
+<div id="p-yon" hidden>
+  <section class="box">
+    <h2>Yönetim</h2>
+    <p class="hint">Bu sayfayı sadece sen görüyorsun. Bütün kullanıcılar ve firmaları.</p>
+    <div class="stats" id="yStats"></div>
+    <div class="pick"><label><span>Ara</span><input id="yAra" placeholder="e-posta ya da firma"></label><button class="btn btn2" id="yYenile" type="button">Yenile</button></div>
+    <p class="msg" id="yMsg" role="status"></p>
+    <div class="scroll"><table class="stack2">
+      <thead><tr><th>E-posta</th><th>Firma</th><th>Rol</th><th>Kayıt</th><th>Son giriş</th><th>Son veri kaydı</th></tr></thead>
+      <tbody id="yListe"></tbody>
+    </table></div>
+  </section>
+</div>
+
 
 <!-- MALİYET EKRANI -->
 <style>
@@ -167,6 +263,7 @@ main{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
 .savebar button:disabled{background:var(--sea);color:var(--mute);cursor:default}
 </style>
 <div id="p-veri" hidden="">
+  <p class="hint" id="sonKayit" hidden style="margin:0 0 12px"></p>
   <section class="box">
     <h2>Fiyatlar</h2>
     <p class="hint">Bunlar bütün tabanlar için geçerli. <b>Tüm fiyatları <u>nakit</u> ve KDV dahil girin.</b> Virgüllü yazabilirsiniz (ör. 2,5).</p>
@@ -220,7 +317,7 @@ main{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
     <p class="sample" id="ornekNot">İlk açılıştaki rakamlar örnektir, kendi fiyatlarınızla değiştirin.</p>
   </section>
 </div>
-<p style="text-align:center;font-size:13px;color:var(--mute);margin:8px 0 0">SOLEMATE v1.1 · SOLE.MATE</p>
+<p style="text-align:center;font-size:13px;color:var(--mute);margin:8px 0 0">SOLEMATE v1.2 · SOLE.MATE</p>
 </main>
 
 <div class="savebar" id="savebar" hidden=""><div class="wrap">
@@ -228,8 +325,10 @@ main{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
   <button id="kaydet" disabled="">Kaydet</button>
 </div></div>
 
-<script type="application/json" id="st">{"ornek":false,"f":{"granulUsd":2.8,"kur":51.21,"kurTarih":"11 Aralık 2026","amorti":50000,"kalip1":50000,"kalip2":70000,"kalip3":90000,"isc1":20,"isc2":25,"isc3":30,"koli":2,"nakliye":1.5,"mat":3,"kar":10,"vadeFarki":5},"t":[{"kod":"101M","renk":1,"gram":380},{"kod":"102M","renk":2,"gram":420},{"kod":"103F","renk":3,"gram":460}]}</script>
+<script type="application/json" id="st">{"ornek": true, "f": {"granulUsd": 2.5, "kur": 51.21, "kurTarih": "11 Aralık 2026", "amorti": 50000, "kalip1": 40000, "kalip2": 60000, "kalip3": 80000, "isc1": 15, "isc2": 20, "isc3": 25, "koli": 2, "nakliye": 1.5, "mat": 3, "kar": 20, "vadeFarki": 3}, "t": [{"kod": "T-101", "renk": 1, "gram": 380}, {"kod": "T-205", "renk": 2, "gram": 420}, {"kod": "T-310", "renk": 3, "gram": 460}]}</script>
 
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
 <script>
 {
 const SRC = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
@@ -237,7 +336,12 @@ const $ = s => document.querySelector(s);
 let S = JSON.parse($('#st').textContent);
 let dirty = false;
 const KEY = 'solemate-veri';
-try { const L = localStorage.getItem(KEY); if (L) S = JSON.parse(L); } catch (e) {}
+const ORNEK = JSON.parse(JSON.stringify(S));
+const CFG = window.SOLEMATE_CONFIG || {};
+const BULUT = !!(CFG.url && CFG.key && window.supabase);
+let yerel = null;
+try { const L = localStorage.getItem(KEY); if (L) yerel = JSON.parse(L); } catch (e) {}
+if (!BULUT && yerel) S = yerel;
 
 const num = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return isFinite(n) ? n : 0; };
 const tl = n => n.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' ₺';
@@ -327,11 +431,17 @@ function mark() {
   $('#kaydet').disabled = false;
 }
 
+let aktif = 'mal';
+const PANELLER = ['auth', 'firma', 'mal', 'veri', 'hesap', 'yon'];
 function tab(which) {
-  const veri = which === 'veri';
-  $('#p-veri').hidden = !veri; $('#p-mal').hidden = veri; $('#savebar').hidden = !veri;
-  $('#t-veri').setAttribute('aria-selected', veri); $('#t-mal').setAttribute('aria-selected', !veri);
-  veri ? drawVeri() : drawMal();
+  aktif = which;
+  PANELLER.forEach(p => { $('#p-' + p).hidden = p !== which; });
+  const uyg = ['mal', 'veri', 'hesap', 'yon'].includes(which);
+  $('#tabs').hidden = !uyg; $('#pills').hidden = !(uyg && BULUT);
+  $('#savebar').hidden = which !== 'veri';
+  $('#t-veri').setAttribute('aria-selected', which === 'veri'); $('#t-mal').setAttribute('aria-selected', which === 'mal');
+  $('#t-hesap').setAttribute('aria-pressed', which === 'hesap'); $('#t-yon').setAttribute('aria-pressed', which === 'yon');
+  if (which === 'veri') drawVeri(); else if (which === 'mal') drawMal(); else if (which === 'hesap') drawHesap(); else if (which === 'yon') drawYon();
 }
 
 $('#t-veri').onclick = () => tab('veri');
@@ -367,16 +477,19 @@ $('#tabanlar').addEventListener('click', e => {
 });
 $('#ekle').onclick = () => { S.t.push({kod: '', renk: 1, gram: ''}); drawVeri(); mark(); const ins = document.querySelectorAll('#tabanlar [data-f=kod]'); ins[ins.length - 1]?.focus(); };
 
-$('#kaydet').onclick = () => {
+$('#kaydet').onclick = async () => {
   if (!dirty) return;
-  try { localStorage.setItem(KEY, JSON.stringify(S)); dirty = false; $('#saveMsg').textContent = 'Kaydedildi ✓'; $('#kaydet').disabled = true; }
-  catch (e) { $('#saveMsg').textContent = 'Kaydedilemedi'; }
+  if (!BULUT) {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); dirty = false; $('#saveMsg').textContent = 'Kaydedildi ✓'; $('#kaydet').disabled = true; }
+    catch (e) { $('#saveMsg').textContent = 'Kaydedilemedi'; }
+    return;
+  }
+  await bulutKaydet();
 };
 
 window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 
-tab('mal');
-
+let KUR = null;
 /* ---- kuru internetten otomatik al ---- */
 async function kurAl() {
   const kaynak = [
@@ -395,10 +508,221 @@ async function kurAl() {
 kurAl().then(v => {
   if (!v) return;
   const tarih = new Date().toLocaleDateString('tr-TR', {day: 'numeric', month: 'long', year: 'numeric'}) + ', otomatik';
-  S.f.kur = +v.toFixed(4); S.f.kurTarih = tarih;
-  try { const L = JSON.parse(localStorage.getItem(KEY) || 'null'); if (L) { L.f.kur = S.f.kur; L.f.kurTarih = tarih; localStorage.setItem(KEY, JSON.stringify(L)); } } catch (e) {}
-  $('#p-veri').hidden ? drawMal() : drawVeri();
+  KUR = {kur: +v.toFixed(4), tarih};
+  S.f.kur = KUR.kur; S.f.kurTarih = tarih;
+  if (!BULUT) try { const L = JSON.parse(localStorage.getItem(KEY) || 'null'); if (L) { L.f.kur = S.f.kur; L.f.kurTarih = tarih; localStorage.setItem(KEY, JSON.stringify(L)); } } catch (e) {}
+  if (aktif === 'veri') drawVeri(); else if (aktif === 'mal') drawMal();
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+/* ================= BULUT: giriş, firma, ortak veri, yönetim ================= */
+let sb = null, user = null, uye = null, firma = null, yukluZaman = null, uyeler = [], yonetici = false, ustuneYaz = false;
+const tarihTR = d => d ? new Date(d).toLocaleString('tr-TR', {day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'}) : '–';
+const msg = (el, t, cls) => { const m = $(el); m.textContent = t || ''; m.className = 'msg' + (cls ? ' ' + cls : ''); };
+const hataTR = e => {
+  const m = String(e && (e.message || e.error_description || e) || 'Bir hata oluştu');
+  if (/Invalid login credentials/i.test(m)) return 'E-posta ya da şifre hatalı.';
+  if (/already registered|already been registered/i.test(m)) return 'Bu e-posta zaten kayıtlı. Giriş yapmayı dene.';
+  if (/Email not confirmed/i.test(m)) return 'E-postanı henüz onaylamadın. Gelen kutundaki onay bağlantısına tıkla.';
+  if (/Password should be at least/i.test(m)) return 'Şifre en az 6 karakter olmalı.';
+  if (/rate limit|too many/i.test(m)) return 'Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar dene.';
+  if (/Failed to fetch|NetworkError/i.test(m)) return 'İnternet bağlantısı yok gibi görünüyor.';
+  return m;
+};
+const veriYukle = d => {
+  const ok = d && d.f && Array.isArray(d.t);
+  S = ok ? JSON.parse(JSON.stringify(d)) : JSON.parse(JSON.stringify(ORNEK));
+  if (KUR) { S.f.kur = KUR.kur; S.f.kurTarih = KUR.tarih; }
+  dirty = false; ustuneYaz = false; $('#kaydet').disabled = true; $('#saveMsg').textContent = 'Değişiklik yok';
+};
+function sonKayitYaz(row) {
+  const el = $('#sonKayit'); if (!row || !row.updated_by) { el.hidden = true; return; }
+  const kim = (uyeler.find(u => u.user_id === row.updated_by) || {}).email || 'ekipten biri';
+  el.textContent = `Son kayıt: ${tarihTR(row.updated_at)} · ${kim}`; el.hidden = false;
+}
+
+/* ---- giriş ekranı ---- */
+let mod = 'giris'; // giris | kayit | unuttum | yeni
+function authMod(m) {
+  mod = m; msg('#authMsg', '');
+  const T = {giris: ['Giriş yap', "SOLEMATE'i kullanmak için hesabınla giriş yap.", 'Giriş yap', 'Hesabın yok mu? Kayıt ol'],
+             kayit: ['Kayıt ol', 'E-posta ve bir şifre belirle. Onay için e-posta gönderilecek.', 'Kayıt ol', 'Zaten hesabın var mı? Giriş yap'],
+             unuttum: ['Şifremi unuttum', 'E-postanı yaz, şifre yenileme bağlantısı gönderelim.', 'Bağlantı gönder', 'Girişe dön'],
+             yeni: ['Yeni şifre', 'Yeni şifreni belirle.', 'Şifreyi kaydet', 'Girişe dön']}[m];
+  $('#authTitle').textContent = T[0]; $('#authHint').textContent = T[1]; $('#authBtn').textContent = T[2]; $('#authSwitch').textContent = T[3];
+  $('#lEmail').hidden = m === 'yeni'; $('#lPass').hidden = m === 'unuttum';
+  $('#aPass').autocomplete = m === 'giris' ? 'current-password' : 'new-password';
+  $('#authForgot').hidden = m !== 'giris';
+  tab('auth');
+}
+$('#authSwitch').onclick = () => authMod(mod === 'giris' ? 'kayit' : 'giris');
+$('#authForgot').onclick = () => authMod('unuttum');
+$('#authForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const email = $('#aEmail').value.trim(), pass = $('#aPass').value, btn = $('#authBtn');
+  if (mod !== 'yeni' && !/^\S+@\S+\.\S+$/.test(email)) return msg('#authMsg', 'Geçerli bir e-posta yaz.', 'err');
+  if (mod !== 'unuttum' && pass.length < 6) return msg('#authMsg', 'Şifre en az 6 karakter olmalı.', 'err');
+  btn.disabled = true; msg('#authMsg', 'Bekle…');
+  const donus = location.origin + location.pathname;
+  try {
+    if (mod === 'giris') {
+      const {error} = await sb.auth.signInWithPassword({email, password: pass}); if (error) throw error;
+      msg('#authMsg', '');
+    } else if (mod === 'kayit') {
+      const {data, error} = await sb.auth.signUp({email, password: pass, options: {emailRedirectTo: donus}}); if (error) throw error;
+      if (!data.session) msg('#authMsg', 'Onay e-postası gönderdik. E-postandaki bağlantıya tıkla, sonra buradan giriş yap.', 'ok');
+    } else if (mod === 'unuttum') {
+      const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: donus}); if (error) throw error;
+      msg('#authMsg', 'Şifre yenileme bağlantısı gönderildi. E-postanı kontrol et.', 'ok');
+    } else {
+      const {error} = await sb.auth.updateUser({password: pass}); if (error) throw error;
+      msg('#authMsg', 'Şifren değişti ✓', 'ok'); setTimeout(baslat, 600);
+    }
+  } catch (err) { msg('#authMsg', hataTR(err), 'err'); }
+  btn.disabled = false;
+});
+
+/* ---- firma seçimi ---- */
+$('#fCreate').onclick = async () => {
+  const ad = $('#fName').value.trim(); if (!ad) return msg('#firmMsg', 'Firma adını yaz.', 'err');
+  msg('#firmMsg', 'Bekle…');
+  const {error} = await sb.rpc('create_firm', {p_name: ad});
+  if (error) return msg('#firmMsg', hataTR(error), 'err');
+  baslat(true);
+};
+$('#fJoin').onclick = async () => {
+  const kod = $('#fCode').value.trim(); if (kod.length < 4) return msg('#firmMsg', 'Davet kodunu yaz.', 'err');
+  msg('#firmMsg', 'Bekle…');
+  const {error} = await sb.rpc('join_firm', {p_code: kod});
+  if (error) return msg('#firmMsg', hataTR(error), 'err');
+  baslat();
+};
+$('#fOut').onclick = () => sb.auth.signOut();
+
+/* ---- verileri yükle / kaydet ---- */
+async function baslat(yeniFirma) {
+  const {data: {session}} = await sb.auth.getSession();
+  user = session && session.user;
+  if (!user) return authMod('giris');
+  const {data: m, error} = await sb.from('members').select('firm_id, role, firms(name, join_code, owner_id)').eq('user_id', user.id).maybeSingle();
+  if (error) { authMod('giris'); return msg('#authMsg', hataTR(error), 'err'); }
+  const {data: a} = await sb.from('admins').select('user_id').eq('user_id', user.id).maybeSingle();
+  yonetici = !!a; $('#t-yon').hidden = !yonetici;
+  if (!m) { uye = null; firma = null; tab('firma'); $('#pills').hidden = true; return; }
+  uye = m; firma = m.firms;
+  const [{data: d}, {data: us}] = await Promise.all([
+    sb.from('firm_data').select('data, updated_at, updated_by').eq('firm_id', m.firm_id).single(),
+    sb.from('members').select('user_id, email, role, joined_at').eq('firm_id', m.firm_id).order('joined_at')
+  ]);
+  uyeler = us || [];
+  const bos = !d || !d.data || !d.data.f;
+  if (bos) {
+    // İlk kez: bu cihazda eski kayıt varsa onu, yoksa örnek verileri koy
+    veriYukle(yerel && yerel.f ? yerel : ORNEK);
+    S.ornek = !(yerel && yerel.f);
+    const {data: k} = await sb.from('firm_data').update({data: S}).eq('firm_id', m.firm_id).select('updated_at, updated_by').single();
+    yukluZaman = k && k.updated_at;
+  } else {
+    veriYukle(d.data); yukluZaman = d.updated_at; sonKayitYaz(d);
+  }
+  tab(yeniFirma ? 'veri' : (['mal', 'veri', 'hesap', 'yon'].includes(aktif) ? aktif : 'mal'));
+}
+
+async function bulutKaydet() {
+  const btn = $('#kaydet'); btn.disabled = true; $('#saveMsg').textContent = 'Kaydediliyor…';
+  try {
+    if (!ustuneYaz) {
+      const {data: su} = await sb.from('firm_data').select('updated_at, updated_by').eq('firm_id', uye.firm_id).single();
+      if (su && yukluZaman && su.updated_at !== yukluZaman) {
+        const kim = (uyeler.find(u => u.user_id === su.updated_by) || {}).email || 'ekipten biri';
+        ustuneYaz = true; btn.disabled = false;
+        $('#saveMsg').textContent = `${kim} bu arada değişiklik yaptı. Üzerine yazmak için tekrar Kaydet'e bas.`;
+        return;
+      }
+    }
+    const {data, error} = await sb.from('firm_data').update({data: S}).eq('firm_id', uye.firm_id).select('updated_at, updated_by').single();
+    if (error) throw error;
+    yukluZaman = data.updated_at; dirty = false; ustuneYaz = false; sonKayitYaz(data);
+    $('#saveMsg').textContent = 'Kaydedildi ✓';
+  } catch (e) { btn.disabled = false; $('#saveMsg').textContent = 'Kaydedilemedi: ' + hataTR(e); }
+}
+
+/* Uygulamaya geri dönünce, değişiklik yoksa ekibin son kaydını getir */
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden || !uye || dirty) return;
+  const {data: d} = await sb.from('firm_data').select('data, updated_at, updated_by').eq('firm_id', uye.firm_id).single();
+  if (d && d.updated_at !== yukluZaman && d.data && d.data.f) { veriYukle(d.data); yukluZaman = d.updated_at; sonKayitYaz(d); tab(aktif); }
+});
+
+/* ---- hesap ---- */
+function drawHesap() {
+  if (!user) return;
+  $('#hEmail').textContent = user.email; $('#hFirm').textContent = firma ? firma.name : '–';
+  const sahip = uye && uye.role === 'owner';
+  $('#hRole').textContent = sahip ? 'Firma sahibi' : 'Ekip üyesi';
+  $('#hLeave').hidden = sahip; $('#hOwner').hidden = !sahip;
+  if (sahip) {
+    $('#hCode').textContent = firma.join_code;
+    $('#hMembers').innerHTML = '<div class="sub">Ekip üyeleri</div>' + uyeler.map(u => `<div class="mem"><span>${esc(u.email || '')}<br><small>${u.role === 'owner' ? 'Firma sahibi' : 'Üye'} · ${esc(tarihTR(u.joined_at))}</small></span>${u.role === 'owner' ? '' : `<button class="del" data-u="${esc(u.user_id)}" aria-label="Çıkar">×</button>`}</div>`).join('');
+  }
+}
+$('#t-hesap').onclick = () => tab(aktif === 'hesap' ? 'mal' : 'hesap');
+$('#hOut').onclick = () => sb.auth.signOut();
+$('#hLeave').onclick = async () => {
+  const b = $('#hLeave');
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Emin misin? Tekrar bas'; setTimeout(() => { b.dataset.sure = ''; b.textContent = 'Firmadan ayrıl'; }, 4000); return; }
+  const {error} = await sb.rpc('leave_firm'); if (error) return msg('#hesapMsg', hataTR(error), 'err');
+  baslat();
+};
+$('#hCopy').onclick = async () => { try { await navigator.clipboard.writeText(firma.join_code); msg('#hesapMsg', 'Kod kopyalandı ✓', 'ok'); } catch (e) { msg('#hesapMsg', 'Kopyalanamadı, kodu elle yaz: ' + firma.join_code); } };
+$('#hNewCode').onclick = async () => {
+  const {data, error} = await sb.rpc('new_join_code'); if (error) return msg('#hesapMsg', hataTR(error), 'err');
+  firma.join_code = data; drawHesap(); msg('#hesapMsg', 'Yeni kod üretildi. Eski kod artık çalışmaz.', 'ok');
+};
+$('#hMembers').addEventListener('click', async e => {
+  const b = e.target.closest('.del'); if (!b) return;
+  if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Çıkar?'; setTimeout(() => { if (b.isConnected) { b.classList.remove('sure'); b.textContent = '×'; } }, 3000); return; }
+  const {error} = await sb.from('members').delete().eq('firm_id', uye.firm_id).eq('user_id', b.dataset.u);
+  if (error) return msg('#hesapMsg', hataTR(error), 'err');
+  uyeler = uyeler.filter(u => u.user_id !== b.dataset.u); drawHesap(); msg('#hesapMsg', 'Üye firmadan çıkarıldı.', 'ok');
+});
+
+/* ---- yönetim ---- */
+let yRows = [];
+async function drawYon(yenile) {
+  if (!yonetici) return;
+  if (yenile || !yRows.length) {
+    msg('#yMsg', 'Yükleniyor…');
+    const {data, error} = await sb.rpc('admin_overview');
+    if (error) return msg('#yMsg', hataTR(error), 'err');
+    yRows = data || []; msg('#yMsg', '');
+  }
+  const q = $('#yAra').value.trim().toLocaleLowerCase('tr');
+  const rows = yRows.filter(r => !q || (r.email || '').toLocaleLowerCase('tr').includes(q) || (r.firm_name || '').toLocaleLowerCase('tr').includes(q));
+  const firmalar = new Set(yRows.filter(r => r.firm_id).map(r => r.firm_id));
+  const gun = Date.now() - 7 * 864e5;
+  $('#yStats').innerHTML = [
+    ['Kullanıcı', yRows.length], ['Firma', firmalar.size],
+    ['Firmasız', yRows.filter(r => !r.firm_id).length], ['Son 7 gün giriş', yRows.filter(r => r.last_sign_in_at && new Date(r.last_sign_in_at) > gun).length]
+  ].map(([a, b]) => `<div><b>${b}</b>${a}</div>`).join('');
+  $('#yListe').innerHTML = rows.map(r => `<tr><td>${esc(r.email || '')}</td><td>${esc(r.firm_name || '–')}${r.join_code ? `<br><small style="color:var(--mute)">${esc(r.join_code)}</small>` : ''}</td><td>${r.role === 'owner' ? 'Sahip' : r.role === 'member' ? 'Üye' : '–'}</td><td>${esc(tarihTR(r.user_created_at))}</td><td>${esc(tarihTR(r.last_sign_in_at))}</td><td>${esc(tarihTR(r.data_updated_at))}</td></tr>`).join('') || '<tr><td colspan="6">Kayıt yok</td></tr>';
+}
+$('#t-yon').onclick = () => tab(aktif === 'yon' ? 'mal' : 'yon');
+$('#yAra').oninput = () => drawYon();
+$('#yYenile').onclick = () => drawYon(true);
+
+/* ---- açılış ---- */
+if (BULUT) {
+  sb = window.supabase.createClient(CFG.url, CFG.key, {auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: true}});
+  sb.auth.onAuthStateChange((ev, session) => {
+    if (ev === 'PASSWORD_RECOVERY') { setTimeout(() => authMod('yeni'), 0); return; }
+    if (ev === 'SIGNED_OUT') { user = uye = firma = null; yonetici = false; $('#t-yon').hidden = true; dirty = false; authMod('giris'); }
+    if (ev === 'SIGNED_IN' && (!user || user.id !== session.user.id)) setTimeout(baslat, 0);
+  });
+  tab('auth'); $('#authForm').hidden = true; $('#authTitle').textContent = 'Yükleniyor…'; $('#authHint').textContent = '';
+  setTimeout(() => { $('#authForm').hidden = false; if (mod !== 'yeni') baslat(); }, 0);
+} else {
+  tab('mal');
+}
+
 }
 </script></body></html>
