@@ -142,7 +142,7 @@ label span{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
     <p class="hint" id="authHint">SOLEMATE'i kullanmak için hesabınla giriş yap.</p>
     <form id="authForm" class="stack" novalidate>
       <label id="lEmail"><span>E-posta</span><input id="aEmail" type="email" autocomplete="email" inputmode="email" required></label>
-      <label id="lPass"><span>Şifre</span><span class="pw"><input id="aPass" type="password" autocomplete="current-password" minlength="6" required><button class="goz" id="gozBtn" type="button" aria-label="Şifreyi göster" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><line id="gozCizgi" x1="3" y1="3" x2="21" y2="21"/></svg></button></span></label>
+      <label id="lPass"><span>Şifre</span><span class="pw"><input id="aPass" type="password" autocomplete="current-password" required><button class="goz" id="gozBtn" type="button" aria-label="Şifreyi göster" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><line id="gozCizgi" x1="3" y1="3" x2="21" y2="21"/></svg></button></span></label>
       <button class="btn" id="authBtn" type="submit">Giriş yap</button>
       <p class="msg" id="authMsg" role="status"></p>
       <div class="msgact" id="authAct" hidden></div>
@@ -560,7 +560,7 @@ const hataTR = e => {
   if (/Invalid login credentials/i.test(m)) return 'E-posta ya da şifre hatalı.';
   if (/already registered|already been registered/i.test(m)) return 'Bu e-posta zaten kayıtlı. Giriş yapmayı dene.';
   if (/Email not confirmed/i.test(m)) return 'E-postanı henüz onaylamadın. Gelen kutundaki onay bağlantısına tıkla.';
-  if (/Password should be at least/i.test(m)) return 'Şifre en az 6 karakter olmalı.';
+  if (/Password should be at least/i.test(m)) return 'Şifre en az 8 karakter olmalı.';
   if (/rate limit|too many/i.test(m)) return 'Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar dene.';
   if (/Failed to fetch|NetworkError/i.test(m)) return 'İnternet bağlantısı yok gibi görünüyor.';
   return m;
@@ -592,9 +592,9 @@ function authMod(m) {
   $('#authAct').hidden = true; $('#authAct').innerHTML = '';
   const B = {
     giris: ['Hesabın yoksa önce <b>Kayıt ol</b>.', 'Kayıttan sonra e-postana gelen onay bağlantısına tıklamadan giriş yapamazsın.', 'Şifreni hatırlamıyorsan <b>Şifremi unuttum</b>’a bas; sadece kayıtlı e-postalara bağlantı gönderilir.'],
-    kayit: ['Şifre en az 6 karakter olmalı. Yazdığını görmek için göz simgesine bas.', 'Kayıttan sonra e-postana SOLEMATE onay bağlantısı gelir. Bağlantıya tıklayınca hesabın açılır.', 'E-posta birkaç dakikada gelmezse <b>Spam / Gereksiz</b> klasörüne bak.', 'Bu e-postayla zaten hesabın varsa sana hemen söyleriz.'],
+    kayit: ['Şifre <b>en az 8 karakter</b> olmalı. Yazdığını görmek için göz simgesine bas.', 'Kayıttan sonra e-postana SOLEMATE onay bağlantısı gelir. Bağlantıya tıklayınca hesabın açılır.', 'E-posta birkaç dakikada gelmezse <b>Spam / Gereksiz</b> klasörüne bak.', 'Bu e-postayla zaten hesabın varsa sana hemen söyleriz.'],
     unuttum: ['Sadece SOLEMATE’e kayıtlı e-postalara şifre yenileme bağlantısı gönderilir.', 'Bağlantı 1 saat geçerlidir; e-postadaki bağlantıya tıklayınca yeni şifreni belirlersin.', 'E-posta gelmezse Spam / Gereksiz klasörüne bak.'],
-    yeni: ['Yeni şifre en az 6 karakter olmalı.', 'Kaydettikten sonra bu şifreyle giriş yaparsın.']
+    yeni: ['Yeni şifre <b>en az 8 karakter</b> olmalı.', 'Kaydettikten sonra bu şifreyle giriş yaparsın.']
   }[m];
   $('#authBilgi').innerHTML = '<ul>' + B.map(x => `<li>${x}</li>`).join('') + '</ul>';
   tab('auth');
@@ -649,7 +649,8 @@ $('#authForm').addEventListener('submit', async e => {
   e.preventDefault();
   const email = $('#aEmail').value.trim(), pass = $('#aPass').value, btn = $('#authBtn');
   if (mod !== 'yeni' && !/^\S+@\S+\.\S+$/.test(email)) return msg('#authMsg', 'Geçerli bir e-posta yaz.', 'err');
-  if (mod !== 'unuttum' && pass.length < 6) return msg('#authMsg', 'Şifre en az 6 karakter olmalı.', 'err');
+  if (mod === 'giris' && !pass) return msg('#authMsg', 'Şifreni yaz.', 'err');
+  if ((mod === 'kayit' || mod === 'yeni') && pass.length < 8) return msg('#authMsg', 'Şifre en az 8 karakter olmalı.', 'err');
   btn.disabled = true; msg('#authMsg', 'Bekle…'); eylem([]);
   const donus = location.origin + location.pathname;
   try {
