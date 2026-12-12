@@ -54,7 +54,7 @@ u{text-decoration-thickness:2px;text-underline-offset:3px}
 </style>
 <header><div class="wrap">
   <div class="toprow"><div class="pills" id="pills" hidden><button class="pill" id="t-hesap" type="button" aria-pressed="false">Hesap</button><button class="pill" id="t-yon" type="button" aria-pressed="false" hidden>Yönetim</button></div><span></span><div class="logo" aria-label="SOLE.MATE"><span><strong>SOLE</strong><b>.</b><em>MATE</em></span></div></div>
-  <h1><span class="y">SOLE</span>MATE<span class="tier" id="tier" hidden></span><small>(Basit Taban Maliyet Yazılımı)</small></h1>
+  <h1><span class="y">SOLE</span>MATE<span class="tier" id="tier" hidden></span></h1>
   <p>Fiyatları ve tabanları bir kez girin, maliyet kendiliğinden hesaplansın.</p>
   <p class="nakitnot"><b>Tüm fiyatlar <u>nakit</u> ve KDV dahil girilir.</b> Vade en sonda, satış fiyatına eklenir.</p>
   <div class="tabs" role="tablist" id="tabs">
@@ -126,7 +126,7 @@ label span{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
   .pk p{margin:0;color:var(--mute);font-size:15px;flex:1}
   .pk button{width:100%}
   .pk button:disabled{background:var(--sea);color:var(--mute);cursor:default}
-  .tier{display:inline-block;vertical-align:middle;margin-left:8px;font-size:.36em;font-weight:800;letter-spacing:.06em;padding:4px 10px;border-radius:999px;background:#f1e4ab;color:#3e4827}
+  .tier{margin-left:8px;font-size:.47em;font-weight:600;color:rgba(255,255,255,.55);white-space:nowrap}
   </style>
   <div class="pk-head">
     <h2 id="pkTitle">Sana uygun SOLEMATE paketini seç</h2>
@@ -834,7 +834,7 @@ const PAKET_KART = [
 ];
 function tierYaz() {
   const p = firma ? firma.plan : (!BULUT ? secim : null);
-  $('#tier').hidden = !p; if (p) $('#tier').textContent = PAKET[p].toUpperCase();
+  $('#tier').hidden = !p; if (p) $('#tier').textContent = PAKET[p];
 }
 function drawPaket() {
   const yukselt = !!firma, sahip = uye && uye.role === 'owner', mevcut = firma && firma.plan;
