@@ -53,7 +53,7 @@ u{text-decoration-thickness:2px;text-underline-offset:3px}
 .tabs button[aria-selected=true]{background:var(--bg);font-weight:800;color:var(--acc)}
 </style>
 <header><div class="wrap">
-  <div class="toprow"><div class="pills" id="pills" hidden><button class="pill" id="t-hesap" type="button" aria-pressed="false">Hesap</button><button class="pill" id="t-yon" type="button" aria-pressed="false" hidden>Yönetim</button></div><span></span><div class="logo" aria-label="SOLE.MATE"><span><strong>SOLE</strong><b>.</b><em>MATE</em></span></div></div>
+  <div class="toprow"><div class="pills" id="pills" hidden><button class="pill" id="t-hesap" type="button" aria-haspopup="menu" aria-expanded="false" aria-pressed="false"><span id="pillAd">Hesap</span> <span aria-hidden="true">▾</span></button><div class="menu" id="menu" role="menu" hidden><div class="kim" id="menuKim"></div><button role="menuitem" id="m-profil" type="button">Profilim</button><button role="menuitem" id="m-ekip" type="button" hidden>Ekip ve davet kodu</button><button role="menuitem" id="m-paket" type="button">Paketler</button><button role="menuitem" id="t-yon" type="button" aria-pressed="false" hidden>Yönetim</button><hr><button role="menuitem" id="m-cikis" class="cikis" type="button">Çıkış yap</button></div></div><span></span><div class="logo" aria-label="SOLE.MATE"><span><strong>SOLE</strong><b>.</b><em>MATE</em></span></div></div>
   <h1><span class="y">SOLE</span>MATE<span class="tier" id="tier" hidden></span></h1>
   <p>Fiyatları ve tabanları bir kez girin, maliyet kendiliğinden hesaplansın.</p>
   <p class="nakitnot"><b>Tüm fiyatlar <u>nakit</u> ve KDV dahil girilir.</b> Vade en sonda, satış fiyatına eklenir.</p>
@@ -108,7 +108,14 @@ label span{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
 .pills{display:flex;gap:6px;flex-wrap:wrap}
 .pill{min-height:34px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-size:14px;font-weight:700}
 .pill[aria-pressed=true]{background:#f1e4ab;color:#3e4827}
-#t-hesap{max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#t-hesap{max-width:52vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pills{position:relative}
+.menu{position:absolute;top:calc(100% + 6px);left:0;z-index:50;min-width:230px;background:var(--panel);color:var(--ink);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.28);padding:6px;display:grid}
+.menu button{background:none;text-align:left;padding:0 14px;min-height:44px;border-radius:8px;font-size:16px;font-weight:600;color:var(--ink)}
+.menu button:hover,.menu button:focus-visible{background:var(--sea)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.menu .cikis{color:#b3261e}
+.menu .kim{padding:8px 14px 6px;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
 #yListe td{white-space:nowrap}
 </style>
 <div id="p-paket" hidden>
@@ -174,7 +181,7 @@ label span{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
 
 <div id="p-hesap" hidden>
   <section class="box">
-    <h2>Hesabım</h2>
+    <h2>Profilim</h2>
     <dl class="kv">
       <dt>Ad</dt><dd><span class="pick" style="grid-template-columns:minmax(0,1fr) auto;gap:8px"><input id="hAd" maxlength="60" autocomplete="name" aria-label="Adın soyadın"><button class="btn btn2" id="hAdKaydet" type="button">Kaydet</button></span></dd>
       <dt>E-posta</dt><dd id="hEmail"></dd>
@@ -184,9 +191,9 @@ label span{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
     </dl>
     <p class="msg" id="hesapMsg" role="status"></p>
     <div class="pick" style="margin-top:10px">
-      <button class="btn btn2" id="hPaket" type="button">Paketleri gör</button>
+      <button class="btn btn2" id="hPaket" type="button" hidden>Paketleri gör</button>
       <button class="btn btn2" id="hLeave" type="button" hidden>Firmadan ayrıl</button>
-      <button class="btn btn2" id="hOut" type="button">Çıkış yap</button>
+      <button class="btn btn2" id="hOut" type="button" hidden>Çıkış yap</button>
     </div>
   </section>
   <section class="box" id="hOwner" hidden>
@@ -356,7 +363,7 @@ main{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
     <p class="sample" id="ornekNot">İlk açılıştaki rakamlar örnektir, kendi fiyatlarınızla değiştirin.</p>
   </section>
 </div>
-<p style="text-align:center;font-size:13px;color:var(--mute);margin:8px 0 0">SOLEMATE v1.5 · SOLE.MATE</p>
+<p style="text-align:center;font-size:13px;color:var(--mute);margin:8px 0 0">SOLEMATE v1.6 · SOLE.MATE</p>
 </main>
 
 <div class="savebar" id="savebar" hidden=""><div class="wrap">
@@ -710,7 +717,7 @@ async function baslat(yeniFirma) {
   const {data: a} = await sb.from('admins').select('user_id').eq('user_id', user.id).maybeSingle();
   yonetici = !!a; $('#t-yon').hidden = !yonetici;
   if (!m) { uye = null; firma = null; tab('firma'); $('#pills').hidden = true; return; }
-  uye = m; firma = m.firms;
+  uye = m; firma = m.firms; pillYaz();
   const [{data: d}, {data: us}] = await Promise.all([
     sb.from('firm_data').select('data, updated_at, updated_by').eq('firm_id', m.firm_id).single(),
     sb.from('members').select('user_id, email, role, joined_at').eq('firm_id', m.firm_id).order('joined_at')
@@ -757,7 +764,14 @@ document.addEventListener('visibilitychange', async () => {
 
 /* ---- hesap ---- */
 const kullaniciAdi = () => (user && user.user_metadata && user.user_metadata.ad) || (user && user.email ? user.email.split('@')[0] : 'Hesap');
-function pillYaz() { $('#t-hesap').textContent = kullaniciAdi(); $('#t-hesap').title = user ? user.email : ''; }
+function pillYaz() { $('#pillAd').textContent = kullaniciAdi(); $('#t-hesap').title = user ? user.email : ''; $('#menuKim').textContent = user ? user.email : ''; $('#m-ekip').hidden = !(uye && uye.role === 'owner'); }
+function menuAc(ac) { $('#menu').hidden = !ac; $('#t-hesap').setAttribute('aria-expanded', ac); if (ac) { pillYaz(); $('#m-profil').focus(); } }
+document.addEventListener('click', e => { if (!$('#menu').hidden && !e.target.closest('.pills')) menuAc(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#menu').hidden) { menuAc(false); $('#t-hesap').focus(); } });
+$('#m-profil').onclick = () => { menuAc(false); tab('hesap'); };
+$('#m-ekip').onclick = () => { menuAc(false); tab('hesap'); setTimeout(() => $('#hOwner').scrollIntoView({behavior: 'smooth'}), 50); };
+$('#m-paket').onclick = () => { menuAc(false); tab('paket'); };
+$('#m-cikis').onclick = () => { menuAc(false); sb.auth.signOut(); };
 $('#hAdKaydet').onclick = async () => {
   const ad = $('#hAd').value.trim(); if (ad.length < 2) return msg('#hesapMsg', 'Adını soyadını yaz.', 'err');
   const {data, error} = await sb.auth.updateUser({data: {ad}});
@@ -778,7 +792,7 @@ function drawHesap() {
     $('#hMembers').innerHTML = '<div class="sub">Ekip üyeleri</div>' + uyeler.map(u => `<div class="mem"><span>${esc(u.email || '')}<br><small>${u.role === 'owner' ? 'Firma sahibi' : 'Üye'} · ${esc(tarihTR(u.joined_at))}</small></span>${u.role === 'owner' ? '' : `<button class="del" data-u="${esc(u.user_id)}" aria-label="Çıkar">×</button>`}</div>`).join('');
   }
 }
-$('#t-hesap').onclick = () => tab(aktif === 'hesap' ? 'mal' : 'hesap');
+$('#t-hesap').onclick = () => menuAc($('#menu').hidden);
 $('#hOut').onclick = () => sb.auth.signOut();
 $('#hLeave').onclick = async () => {
   const b = $('#hLeave');
@@ -819,7 +833,7 @@ async function drawYon(yenile) {
   ].map(([a, b]) => `<div><b>${b}</b>${a}</div>`).join('');
   $('#yListe').innerHTML = rows.map(r => `<tr><td>${esc(r.email || '')}</td><td>${esc(r.firm_name || '–')}${r.join_code ? `<br><small style="color:var(--mute)">${esc(r.join_code)}</small>` : ''}</td><td>${r.firm_id && r.role === 'owner' ? `<select class="yPlan" data-f="${esc(r.firm_id)}" aria-label="Paket">${Object.keys(PAKET).map(k => `<option value="${k}"${r.plan === k ? ' selected' : ''}>${PAKET[k]}</option>`).join('')}</select>${r.requested_plan ? `<br><small style="color:#e2752a;font-weight:700">${PAKET[r.requested_plan]} istiyor</small>` : ''}` : (r.plan ? PAKET[r.plan] : '–')}</td><td>${r.role === 'owner' ? 'Sahip' : r.role === 'member' ? 'Üye' : '–'}</td><td>${esc(tarihTR(r.user_created_at))}</td><td>${esc(tarihTR(r.last_sign_in_at))}</td><td>${esc(tarihTR(r.data_updated_at))}</td></tr>`).join('') || '<tr><td colspan="7">Kayıt yok</td></tr>';
 }
-$('#t-yon').onclick = () => tab(aktif === 'yon' ? 'mal' : 'yon');
+$('#t-yon').onclick = () => { menuAc(false); tab('yon'); };
 $('#yAra').oninput = () => drawYon();
 $('#yYenile').onclick = () => drawYon(true);
 
