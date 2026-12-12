@@ -60,6 +60,13 @@ language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.firms where id = f and owner_id = auth.uid())
 $$;
 
+-- ---------- Tablo izinleri (yeni Supabase projeleri bunları otomatik vermiyor) ----------
+grant usage on schema public to authenticated;
+grant select, update on public.firms to authenticated;
+grant select, delete on public.members to authenticated;
+grant select, update on public.firm_data to authenticated;
+grant select on public.admins to authenticated;
+
 -- ---------- Güvenlik kuralları (RLS) ----------
 alter table public.firms     enable row level security;
 alter table public.members   enable row level security;
